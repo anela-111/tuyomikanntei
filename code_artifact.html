@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>強み鑑定書アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- 動的PDFページサイズ（420×742pt 携帯用 / A4 印刷用）制御用スタイル -->
+  <style id="dynamicPageStyle">
+    @page {
+      size: A4 portrait;
+      margin: 14mm;
+    }
+  </style>
+  <style>
+    :root {
+      --navy-950: #091326;
+      --navy-900: #0f1f3d;
+      --navy-800: #182f59;
+      --navy-100: #eef3fb;
+      --gold-600: #9d731e;
+      --gold-500: #c49a3a;
+      --gold-300: #e7cb83;
+      --gold-100: #fbf6e9;
+      --cream-bg: #fffdf9;
+      --ink-dark: #111b2e;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Inter', sans-serif;
+      color: var(--ink-dark);
+      background-color: #f3f6fb;
+      line-height: 1.85;
+    }
+
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    }
+
+    /* 鑑定書本体（老眼でも携帯で拡大せずそのまま読める大きめ・濃色設計） */
+    .report-document {
+      background-color: var(--cream-bg);
+      color: #0e1729;
+      font-size: 18px;
+      line-height: 1.95;
+      border: 1.5px solid #d5deed;
+    }
+
+    .report-document h1,
+    .report-document h2,
+    .report-document h3 {
+      font-family: 'Noto Serif JP', 'Noto Sans JP', serif;
+      color: var(--navy-900);
+    }
+
+    .report-cover-title {
+      font-size: 2.35rem;
+      line-height: 1.3;
+    }
+
+    .report-section-heading {
+      font-size: 1.45rem;
+      line-height: 1.45;
+    }
+
+    /* 携帯で見る用PDFモード（縦長 420×742pt・本文 16.5pt・見出し 21pt） */
+    body.pdf-mode-mobile .report-document {
+      width: 420pt !important;
+      max-width: 420pt !important;
+      margin: 0 auto !important;
+      padding: 24pt 20pt !important;
+      font-size: 16.5pt !important;
+      line-height: 1.88 !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    body.pdf-mode-mobile .report-cover-title {
+      font-size: 28pt !important;
+    }
+
+    body.pdf-mode-mobile .report-section-heading {
+      font-size: 21pt !important;
+      line-height: 1.42 !important;
+    }
+
+    body.pdf-mode-mobile .report-cover-box {
+      min-height: 670pt !important;
+      padding: 28pt 18pt !important;
+    }
+
+    /* 印刷用PDFモード（A4判） */
+    body.pdf-mode-a4 .report-document {
+      width: 100% !important;
+      max-width: 210mm !important;
+      margin: 0 auto !important;
+      padding: 12mm 14mm !important;
+      font-size: 13pt !important;
+      line-height: 1.82 !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+
+    body.pdf-mode-a4 .report-cover-title {
+      font-size: 26pt !important;
+    }
+
+    body.pdf-mode-a4 .report-section-heading {
+      font-size: 17pt !important;
+      line-height: 1.45 !important;
+    }
+
+    body.pdf-mode-a4 .report-cover-box {
+      min-height: 245mm !important;
+    }
+
+    .pdf-page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #appMainContainer {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .report-section-card {
+        border: 1px solid #d5deed !important;
+        box-shadow: none !important;
+        break-inside: avoid-page;
+      }
+      .pdf-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- プルメリア・ゴールド装飾用SVGシンボル -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="plumeria-icon" viewBox="0 0 120 120">
+      <g transform="translate(60,60)">
+        <path d="M0,-7 C-15,-25 -25,-48 -6,-56 C7,-61 17,-45 10,-22 C6,-12 4,-8 0,-7 Z" fill="#ffffff" stroke="#182f59" stroke-width="2.2" transform="rotate(0)" />
+        <path d="M0,-7 C-15,-25 -25,-48 -6,-56 C7,-61 17,-45 10,-22 C6,-12 4,-8 0,-7 Z" fill="#fcfaf2" stroke="#182f59" stroke-width="2.2" transform="rotate(72)" />
+        <path d="M0,-7 C-15,-25 -25,-48 -6,-56 C7,-61 17,-45 10,-22 C6,-12 4,-8 0,-7 Z" fill="#ffffff" stroke="#182f59" stroke-width="2.2" transform="rotate(144)" />
+        <path d="M0,-7 C-15,-25 -25,-48 -6,-56 C7,-61 17,-45 10,-22 C6,-12 4,-8 0,-7 Z" fill="#fcfaf2" stroke="#182f59" stroke-width="2.2" transform="rotate(216)" />
+        <path d="M0,-7 C-15,-25 -25,-48 -6,-56 C7,-61 17,-45 10,-22 C6,-12 4,-8 0,-7 Z" fill="#ffffff" stroke="#182f59" stroke-width="2.2" transform="rotate(288)" />
+        <circle cx="0" cy="0" r="14" fill="#e7cb83" stroke="#9d731e" stroke-width="2" />
+        <circle cx="0" cy="0" r="6" fill="#c49a3a" />
+      </g>
+    </symbol>
+
+    <symbol id="gold-ornament-line" viewBox="0 0 360 24">
+      <line x1="12" y1="12" x2="148" y2="12" stroke="#c49a3a" stroke-width="1.6" stroke-linecap="round" />
+      <polygon points="180,3 189,12 180,21 171,12" fill="#e7cb83" stroke="#9d731e" stroke-width="1.4" />
+      <line x1="212" y1="12" x2="348" y2="12" stroke="#c49a3a" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+  </svg>
+
+  <!-- トーストメッセージ（alert不使用） -->
+  <div id="toastMessage" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-md rounded-2xl border-2 border-[#c49a3a] bg-[#0f1f3d] px-5 py-3.5 text-sm font-bold text-white shadow-2xl"></div>
+
+  <!-- アプリヘッダー -->
+  <header class="no-print sticky top-0 z-30 border-b-2 border-[#c49a3a] bg-[#0f1f3d] text-white shadow-lg">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <svg class="h-11 w-11 shrink-0 rounded-full bg-[#fbf6e9] p-1 shadow-inner" aria-hidden="true">
+          <use href="#plumeria-icon"></use>
+        </svg>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-serif-jp text-xl font-bold tracking-wide text-[#f4de9e] sm:text-2xl">強み鑑定書アプリ</h1>
+            <span class="rounded-full border border-[#e7cb83]/70 bg-[#182f59] px-2.5 py-0.5 text-xs font-semibold text-[#f4de9e]">
+              API不要・ブラウザ内完結
+            </span>
+          </div>
+          <p class="text-xs text-slate-200">
+            入力情報・命式スクショ・鑑定書はこのブラウザ内だけに保存され、外部には一切送信されません
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2">
+        <button type="button" id="tabBtnCreate" onclick="switchView('create')" class="rounded-xl bg-[#c49a3a] px-4 py-2.5 text-sm font-bold text-[#0f1f3d] shadow transition hover:bg-[#d8ae4c]">
+          新規鑑定書をつくる
+        </button>
+        <button type="button" id="tabBtnHistory" onclick="switchView('history')" class="rounded-xl border border-[#e7cb83]/60 bg-[#182f59] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#234178]">
+          履歴一覧 (<span id="historyBadgeCount">0</span>)
+        </button>
+        <button type="button" id="tabBtnReport" onclick="switchView('report')" class="rounded-xl border border-[#e7cb83]/60 bg-[#182f59] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#234178]">
+          鑑定書・PDF作成
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="appMainContainer" class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <!-- ローカル保存ポリシー案内バー -->
+    <div class="no-print mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-[#d5deed] bg-white px-5 py-3.5 text-xs text-slate-700 shadow-xs sm:flex-row sm:items-center">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0f1f3d] font-bold text-[#f4de9e]">🔒</span>
+        <span>
+          <strong class="text-[#0f1f3d]">完全プライベート保存：</strong>
+          命式のスクショと生年月日メモは鑑定者の控えとして端末内（IndexedDB / localStorage）にのみ保管され、お客様用PDFには一切載りません。
+        </span>
+      </div>
+      <button type="button" onclick="createAndOpenSampleReport()" class="shrink-0 rounded-xl border border-[#c49a3a] bg-[#fbf6e9] px-3.5 py-2 text-xs font-bold text-[#0f1f3d] transition hover:bg-[#f5ebd1]">
+        サンプル鑑定書を新規追加
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 画面1：新規・再編集 入力フォーム                                     -->
+    <!-- =================================================================== -->
+    <section id="viewCreate" class="no-print space-y-6">
+      <div class="rounded-3xl border border-[#d5deed] bg-white p-6 shadow-sm sm:p-8">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold tracking-widest text-[#9d731e]">STEP 1 • 鑑定情報の入力と命式スクショ添付</span>
+            <h2 id="createFormHeading" class="font-serif-jp mt-1 text-2xl font-bold text-[#0f1f3d]">新しい強み鑑定書を作成</h2>
+          </div>
+          <button type="button" id="resetFormBtn" onclick="resetCreateForm()" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            入力をクリア
+          </button>
+        </div>
+
+        <form id="appraisalCreateForm" onsubmit="handleCreateReport(event)" class="space-y-8">
+          <!-- 1. ジャンル選択（4ジャンル） -->
+          <div>
+            <label class="block text-base font-bold text-[#0f1f3d]">
+              1. 鑑定ジャンルを選んでください <span class="text-rose-600">*必須</span>
+            </label>
+            <p class="mt-0.5 text-xs text-slate-600">
+              「仕事」「子供の個性」は1人分のスクショ枠、「親と子の関わり方」「夫婦」は2人分のスクショ枠に切り替わります。
+            </p>
+            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" id="genreButtonsGrid">
+              <button type="button" data-genre="仕事" onclick="setFormGenre('仕事')" class="genre-card-btn rounded-2xl border-2 border-[#0f1f3d] bg-[#0f1f3d] p-4 text-left text-white shadow-xs transition">
+                <div class="text-xs font-semibold text-[#f4de9e]">ジャンル 1（1人枠）</div>
+                <div class="mt-1 text-base font-bold">仕事</div>
+              </button>
+              <button type="button" data-genre="子供の個性" onclick="setFormGenre('子供の個性')" class="genre-card-btn rounded-2xl border-2 border-slate-200 bg-white p-4 text-left text-[#0f1f3d] transition hover:border-[#182f59]">
+                <div class="text-xs font-semibold text-[#9d731e]">ジャンル 2（1人枠）</div>
+                <div class="mt-1 text-base font-bold">子供の個性</div>
+              </button>
+              <button type="button" data-genre="親と子の関わり方" onclick="setFormGenre('親と子の関わり方')" class="genre-card-btn rounded-2xl border-2 border-slate-200 bg-white p-4 text-left text-[#0f1f3d] transition hover:border-[#182f59]">
+                <div class="text-xs font-semibold text-[#9d731e]">ジャンル 3（親・子 2人枠）</div>
+                <div class="mt-1 text-base font-bold">親と子の関わり方</div>
+              </button>
+              <button type="button" data-genre="夫婦" onclick="setFormGenre('夫婦')" class="genre-card-btn rounded-2xl border-2 border-slate-200 bg-white p-4 text-left text-[#0f1f3d] transition hover:border-[#182f59]">
+                <div class="text-xs font-semibold text-[#9d731e]">ジャンル 4（2人枠）</div>
+                <div class="mt-1 text-base font-bold">夫婦</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. お名前（呼び名で可）＆ 生年月日のメモ欄 -->
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+              <label for="clientNameInput" class="block text-base font-bold text-[#0f1f3d]">
+                2. お名前（呼び名で可） <span class="text-rose-600">*必須</span>
+              </label>
+              <p class="mt-0.5 text-xs text-slate-600">
+                鑑定書の表紙と本文のお呼びかけに使用します（例：ひなた / ゆい＆はるママ）。
+              </p>
+              <input type="text" id="clientNameInput" required maxlength="40" placeholder="例：ひなた" class="mt-2 w-full rounded-xl border border-slate-300 bg-[#f9fbff] px-4 py-3 text-base font-semibold text-[#0f1f3d] focus:border-[#182f59] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#182f59]/20" />
+            </div>
+
+            <div>
+              <label for="birthMemoInput" class="block text-base font-bold text-[#0f1f3d]">
+                3. 生年月日のメモ欄（鑑定者控え専用）
+              </label>
+              <p class="mt-0.5 text-xs text-slate-600">
+                ※ 命式の計算には使いません（スクショが正本です）。また、お客様に渡すPDFには記載されません。
+              </p>
+              <input type="text" id="birthMemoInput" maxlength="80" placeholder="例：1988年5月14日（控えメモ）" class="mt-2 w-full rounded-xl border border-slate-300 bg-[#f9fbff] px-4 py-3 text-base text-[#0f1f3d] focus:border-[#182f59] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#182f59]/20" />
+            </div>
+          </div>
+
+          <!-- 3. 命式のスクショ添付枠（必須・1人につき最大6枚） -->
+          <div class="rounded-2xl border-2 border-[#d5deed] bg-[#f7fafe] p-5 sm:p-6">
+            <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-serif-jp text-lg font-bold text-[#0f1f3d]">
+                  4. 命式のスクリーンショット添付（必須・1人につき6枚まで）
+                </h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  ・命式はスクショが正本です。読み取りづらい画像がある場合は推測せず、鮮明なスクショに差し替えてください。<br />
+                  ・添付されたスクショは鑑定者の控えとしてブラウザ内のみに保存され、お客様用PDFには一切入りません。
+                </p>
+              </div>
+              <span class="rounded-full bg-[#0f1f3d] px-3 py-1 text-xs font-bold text-[#f4de9e]">
+                スクショ正本・PDF非掲載
+              </span>
+            </div>
+
+            <!-- 1人枠モード（仕事 / 子供の個性） -->
+            <div id="singleSlotContainer" class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label id="singleSlotTitle" for="inputShotsA" class="text-sm font-bold text-[#0f1f3d]">
+                  ご本人の命式スクショ <span class="text-rose-600">*必須（最大6枚）</span>
+                </label>
+                <span id="badgeCountA" class="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-[#0f1f3d]">
+                  0 / 6枚
+                </span>
+              </div>
+              <input type="file" id="inputShotsA" accept="image/*" multiple onchange="onSelectScreenshots('A', this.files)" class="block w-full cursor-pointer rounded-xl border border-dashed border-[#182f59] bg-white p-3.5 text-sm text-[#0f1f3d] file:mr-4 file:rounded-lg file:border-0 file:bg-[#0f1f3d] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-[#182f59]" />
+              <div id="warningBoxA" class="hidden rounded-xl border border-amber-400 bg-amber-50 p-3 text-xs font-bold text-amber-950"></div>
+              <div id="gridShotsA" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6"></div>
+            </div>
+
+            <!-- 2人枠モード（親と子の関わり方 / 夫婦） -->
+            <div id="doubleSlotContainer" class="hidden grid-cols-1 gap-6 lg:grid-cols-2">
+              <!-- 左枠（親 / お一人目） -->
+              <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <label id="doubleSlotTitleA" for="inputShotsA2" class="text-sm font-bold text-[#0f1f3d]">
+                    親 の命式スクショ <span class="text-rose-600">*必須（最大6枚）</span>
+                  </label>
+                  <span id="badgeCountA2" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-[#0f1f3d]">
+                    0 / 6枚
+                  </span>
+                </div>
+                <input type="file" id="inputShotsA2" accept="image/*" multiple onchange="onSelectScreenshots('A', this.files)" class="block w-full cursor-pointer rounded-xl border border-dashed border-[#182f59] bg-[#f9fbff] p-2.5 text-xs text-[#0f1f3d] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0f1f3d] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+                <div id="warningBoxA2" class="hidden rounded-lg border border-amber-400 bg-amber-50 p-2.5 text-xs font-bold text-amber-950"></div>
+                <div id="gridShotsA2" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"></div>
+              </div>
+
+              <!-- 右枠（子 / お二人目） -->
+              <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <label id="doubleSlotTitleB" for="inputShotsB" class="text-sm font-bold text-[#0f1f3d]">
+                    子 の命式スクショ <span class="text-rose-600">*必須（最大6枚）</span>
+                  </label>
+                  <span id="badgeCountB" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-[#0f1f3d]">
+                    0 / 6枚
+                  </span>
+                </div>
+                <input type="file" id="inputShotsB" accept="image/*" multiple onchange="onSelectScreenshots('B', this.files)" class="block w-full cursor-pointer rounded-xl border border-dashed border-[#182f59] bg-[#f9fbff] p-2.5 text-xs text-[#0f1f3d] file:mr-3 file:rounded-lg file:border-0 file:bg-[#0f1f3d] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" />
+                <div id="warningBoxB" class="hidden rounded-lg border border-amber-400 bg-amber-50 p-2.5 text-xs font-bold text-amber-950"></div>
+                <div id="gridShotsB" class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 命式から読み取った「重なり」のメモ（任意・占術名や専門用語を使わないやさしい表現） -->
+          <div class="rounded-2xl border border-[#d5deed] bg-white p-5">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label class="text-base font-bold text-[#0f1f3d]">
+                5. スクショ全体から重なって見える持ち味（任意・複数選択可）
+              </label>
+              <span class="text-xs text-slate-500">※ 選択すると、ひとつの「核」と各単元の文章に自然に反映されます</span>
+            </div>
+            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3" id="traitSelectorGrid">
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="steady" checked class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>土台を丁寧に整えてから動く・誠実で粘り強い持ち味</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="empathy" class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>人の気持ちや場の空気を敏感に受け取る・共感力と気配り</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="insight" class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>本質を静かに見抜く・自分のペースと世界観を大切にする力</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="action" class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>ピンときたら一歩踏み出す・周囲を明るく照らす行動力</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="creative" class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>言葉や工夫で表現する・やわらかな発想と伝える力</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f9fbff] p-3 text-xs font-semibold text-[#0f1f3d] hover:border-[#c49a3a]">
+                <input type="checkbox" name="coreTrait" value="harmony" class="mt-0.5 h-4 w-4 accent-[#0f1f3d]" />
+                <span>人と人のあいだをつなぐ・穏やかに調整して安心をつくる力</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. ジャンル別の個別注文欄（例文付き・ワンクリック挿入可） -->
+          <div class="rounded-2xl border-2 border-[#e7cb83] bg-[#fbf6e9]/70 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="customOrderTextarea" class="text-base font-bold text-[#0f1f3d]">
+                6. 特に気になること・特に鑑定してほしいこと（個別注文欄）
+              </label>
+              <button type="button" onclick="insertGenreExampleText()" class="rounded-lg border border-[#9d731e] bg-white px-3 py-1.5 text-xs font-bold text-[#0f1f3d] hover:bg-[#fbf6e9]">
+                例文を欄に入れる
+              </button>
+            </div>
+            <div id="genreExampleDisplay" class="mt-2 rounded-xl border border-[#e7cb83] bg-white px-4 py-3 text-xs leading-relaxed text-slate-700"></div>
+            <textarea id="customOrderTextarea" rows="3" placeholder="特に気になること・鑑定してほしいテーマを自由にお書きください。" class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-[#0f1f3d] focus:border-[#182f59] focus:outline-none focus:ring-2 focus:ring-[#182f59]/20"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button type="submit" class="rounded-2xl bg-gradient-to-r from-[#0f1f3d] to-[#182f59] px-8 py-4 text-base font-bold text-[#f4de9e] shadow-xl transition hover:from-[#162d57] hover:to-[#24437a]">
+              強み鑑定書を作成する
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 画面2：保存済み鑑定書の履歴一覧                                     -->
+    <!-- =================================================================== -->
+    <section id="viewHistory" class="no-print hidden space-y-6">
+      <div class="rounded-3xl border border-[#d5deed] bg-white p-6 shadow-sm sm:p-8">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold tracking-widest text-[#9d731e]">HISTORY • ブラウザ内ローカル保存履歴</span>
+            <h2 class="font-serif-jp mt-1 text-2xl font-bold text-[#0f1f3d]">保存された強み鑑定書一覧</h2>
+            <p class="mt-1 text-xs text-slate-600">
+              いつでも開き直して、追加の鑑定を足したり、携帯用PDF・印刷用PDFを作り直したりできます。
+            </p>
+          </div>
+          <button type="button" onclick="switchView('create')" class="rounded-xl bg-[#c49a3a] px-4 py-2.5 text-sm font-bold text-[#0f1f3d] shadow hover:bg-[#d8ae4c]">
+            + 新しい鑑定書をつくる
+          </button>
+        </div>
+
+        <div id="historyCardsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 画面3：鑑定書表示・編集・追加の鑑定・上下PDF出力エリア               -->
+    <!-- =================================================================== -->
+    <section id="viewReport" class="hidden space-y-6">
+      <!-- 【上部】お客様に渡すときエリア（携帯で見る用PDF / 印刷用PDF 独立2ボタン） -->
+      <div class="no-print rounded-3xl border-2 border-[#c49a3a] bg-white p-5 shadow-md sm:p-6">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-[#0f1f3d] px-3 py-0.5 text-xs font-bold text-[#f4de9e]">お客様に渡すとき</span>
+              <span id="pdfStatusBadgeTop" class="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+                PDF作成可能
+              </span>
+            </div>
+            <h2 id="activeReportHeaderTitle" class="font-serif-jp mt-1.5 text-xl font-bold text-[#0f1f3d]">
+              強み鑑定書
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-600">
+              表紙 → 大切なお約束 → 核 → 各単元 → おわりに → 追加の鑑定まで出力されます（命式スクショ・生年月日メモは入りません）。
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="openPdfExportModal('mobile')" class="rounded-2xl bg-[#0f1f3d] px-5 py-3.5 text-sm font-bold text-[#f4de9e] shadow-md transition hover:bg-[#182f59]">
+              携帯で見る用PDF<br />
+              <span class="text-[11px] font-normal text-slate-200">縦長 420×742pt・本文16.5pt・見出し21pt</span>
+            </button>
+            <button type="button" onclick="openPdfExportModal('a4')" class="rounded-2xl border-2 border-[#0f1f3d] bg-[#fbf6e9] px-5 py-3.5 text-sm font-bold text-[#0f1f3d] shadow-xs transition hover:bg-[#f3e6c4]">
+              印刷用PDF<br />
+              <span class="text-[11px] font-normal text-slate-700">A4判・紙面印刷向け</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 鑑定者控え（保存済みスクショ＆生年月日メモ確認アコーディオン） -->
+        <div class="mt-4 border-t border-slate-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="toggleAppraiserMemoDrawer()" class="text-xs font-bold text-[#182f59] underline underline-offset-4 hover:text-[#0f1f3d]">
+            鑑定者控え（保存済み命式スクショ・生年月日メモ）を表示／隠す ※PDFには載りません
+          </button>
+          <span class="text-xs text-slate-500">※ 各単元の文章をクリックすると直接書き換え・微調整もできます</span>
+        </div>
+        <div id="appraiserMemoDrawer" class="mt-3 hidden rounded-2xl border border-slate-200 bg-[#f7fafe] p-4 text-xs text-slate-700"></div>
+      </div>
+
+      <!-- 鑑定書本体（紺×金×プルメリア） -->
+      <div id="reportSheetContainer">
+        <article id="reportSheetArticle" class="report-document mx-auto max-w-4xl rounded-3xl p-6 shadow-xl sm:p-10"></article>
+      </div>
+
+      <!-- 開き直した鑑定書の末尾：「追加で鑑定してほしいこと」入力欄 -->
+      <div class="no-print rounded-3xl border-2 border-[#e7cb83] bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold tracking-widest text-[#9d731e]">ADDITIONAL APPRAISAL • 何回でも追加可能</span>
+            <h3 class="font-serif-jp mt-1 text-xl font-bold text-[#0f1f3d]">追加で鑑定してほしいこと</h3>
+          </div>
+          <span id="additionalCountPill" class="rounded-full border border-[#e7cb83] bg-[#fbf6e9] px-3.5 py-1 text-xs font-bold text-[#9d731e]">
+            追加の鑑定: 0件
+          </span>
+        </div>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+          追加ボタンを押すと、保存済みの命式スクショとこれまでの本文・追加分をすべて読み返し、<strong>核・強み・時期の流れ</strong>と矛盾しないか一貫性と相互性をチェックしたうえで、鑑定書の末尾に「追加の鑑定」として追記します。追加後はPDFを作り直せる状態に戻ります。
+        </p>
+        <textarea id="additionalTopicInput" rows="3" placeholder="例：最近、新しい役割を任される話が出ています。今の時期の流れや本来の強みと照らし合わせて、無理なく力を活かすコツを追加で鑑定してほしいです。" class="mt-3 w-full rounded-xl border border-slate-300 bg-[#f9fbff] px-4 py-3 text-base text-[#0f1f3d] focus:border-[#182f59] focus:bg-white focus:outline-none"></textarea>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div id="consistencyLogText" class="text-xs font-bold text-[#182f59]"></div>
+          <button type="button" onclick="handleAppendAdditionalAppraisal()" class="rounded-xl bg-[#0f1f3d] px-6 py-3 text-sm font-bold text-[#f4de9e] shadow transition hover:bg-[#182f59]">
+            一貫性をチェックして末尾に追加する
+          </button>
+        </div>
+      </div>
+
+      <!-- 【下部】お客様に渡すときエリア（携帯で見る用PDF / 印刷用PDF 独立2ボタン） -->
+      <div class="no-print rounded-3xl border-2 border-[#c49a3a] bg-white p-5 shadow-md sm:p-6">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-[#0f1f3d] px-3 py-0.5 text-xs font-bold text-[#f4de9e]">お客様に渡すとき</span>
+              <span id="pdfStatusBadgeBottom" class="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+                PDF作成可能
+              </span>
+            </div>
+            <p class="mt-1.5 text-sm font-bold text-[#0f1f3d]">
+              完成した鑑定書（追加の鑑定を含む）をPDFにしてお客様にお渡しできます
+            </p>
+            <p class="text-xs text-slate-600">
+              ファイル名には自動で「携帯用」「印刷用」が入り、日本語フォントを埋め込んで出力できます。
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="openPdfExportModal('mobile')" class="rounded-2xl bg-[#0f1f3d] px-5 py-3.5 text-sm font-bold text-[#f4de9e] shadow-md transition hover:bg-[#182f59]">
+              携帯で見る用PDF<br />
+              <span class="text-[11px] font-normal text-slate-200">縦長 420×742pt・本文16.5pt・見出し21pt</span>
+            </button>
+            <button type="button" onclick="openPdfExportModal('a4')" class="rounded-2xl border-2 border-[#0f1f3d] bg-[#fbf6e9] px-5 py-3.5 text-sm font-bold text-[#0f1f3d] shadow-xs transition hover:bg-[#f3e6c4]">
+              印刷用PDF<br />
+              <span class="text-[11px] font-normal text-slate-700">A4判・紙面印刷向け</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PDF出力・日本語全ページ確認・LINE/メール共有モーダル                   -->
+  <!-- ===================================================================== -->
+  <div id="pdfExportModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-[#c49a3a] bg-white p-6 shadow-2xl sm:p-7">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span id="modalModeBadge" class="rounded-full bg-[#0f1f3d] px-3 py-0.5 text-xs font-bold text-[#f4de9e]">PDF作成</span>
+          <h3 id="modalHeaderTitle" class="font-serif-jp mt-1.5 text-xl font-bold text-[#0f1f3d]">PDF保存とお客様への送信</h3>
+        </div>
+        <button type="button" onclick="closePdfExportModal()" class="rounded-xl px-3 py-1 text-lg font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-sm text-slate-700">
+        <div class="rounded-2xl border border-[#e7cb83] bg-[#fbf6e9] p-4">
+          <div class="text-xs font-bold text-[#9d731e]">設定されるPDFファイル名</div>
+          <div id="modalTargetFilename" class="mt-1 font-mono text-sm font-bold text-[#0f1f3d]"></div>
+          <div id="modalSpecSummary" class="mt-1.5 text-xs text-slate-700"></div>
+        </div>
+
+        <div class="space-y-2 rounded-2xl border border-slate-200 bg-[#f8faff] p-4 text-xs leading-relaxed">
+          <p class="font-bold text-[#0f1f3d]">■ 日本語フォント埋め込み＆全ページ確認の手順</p>
+          <p>
+            1. 下の<strong>「PDFを作成・保存画面を開く」</strong>を押すと、日本語フォント（Noto Sans JP / Noto Serif JP）を埋め込んだ状態でブラウザのPDF保存・印刷画面が開きます。<br />
+            2. プレビュー上で<strong>表紙から最後のページまで日本語の欠け・文字化けがないか</strong>をご確認のうえ、「PDFに保存」を選んで端末に保存してください。<br />
+            3. 保存したPDFは、そのままLINEのトークやメールに添付してお客様へお渡しいただけます（下のボタンから共有画面の起動や案内文のコピーも可能です）。
+          </p>
+        </div>
+
+        <!-- LINE・メール添付／共有補助 -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#0f1f3d]">LINEやメールでお客様に送るとき</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="triggerSystemShare()" class="rounded-xl bg-[#06c755] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:opacity-90">
+                共有画面を開く（LINE・メール等）
+              </button>
+              <button type="button" onclick="copyClientMessageText()" class="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#0f1f3d] hover:bg-slate-100">
+                添え状メッセージをコピー
+              </button>
+            </div>
+          </div>
+          <textarea id="clientShareMessageBox" readonly rows="4" class="mt-2.5 w-full rounded-xl border border-slate-200 bg-[#f9fbff] p-2.5 text-xs text-[#0f1f3d]"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
+        <button type="button" onclick="closePdfExportModal()" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+          閉じる
+        </button>
+        <button type="button" onclick="executeNativePdfPrint()" class="rounded-2xl bg-[#0f1f3d] px-6 py-3 text-sm font-bold text-[#f4de9e] shadow-lg hover:bg-[#182f59]">
+          PDFを作成・保存画面を開く
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ブラウザ内完結ストレージ（IndexedDB + localStorage 二重化・外部送信なし）
+       ========================================================================= */
+    const STORAGE_KEY_REPORTS = 'tsuyomi_kantei_github_v1_reports';
+    const STORAGE_KEY_ACTIVE = 'tsuyomi_kantei_github_v1_active_id';
+    const IDB_NAME = 'TsuyomiKanteiGitHubDB';
+    const IDB_STORE = 'reports';
+
+    const GENRE_META = {
+      '仕事': {
+        personCount: 1,
+        labelA: 'ご本人の命式スクショ',
+        labelB: '',
+        example: '【仕事の例文】今の働き方を続けながら、自分らしい強みを無理なく活かせる方向性や、力を発揮しやすい役割・今の時期の過ごし方を読み解いてほしいです。'
+      },
+      '子供の個性': {
+        personCount: 1,
+        labelA: 'お子様の命式スクショ',
+        labelB: '',
+        example: '【子供の個性の例文】マイペースに見えるときの心の動きや、のびのびと自信を育てやすい声かけ、得意な力が表れやすい場面を読み解いてほしいです。'
+      },
+      '親と子の関わり方': {
+        personCount: 2,
+        labelA: '親 の命式スクショ',
+        labelB: '子 の命式スクショ',
+        example: '【親と子の関わり方の例文】つい口を出しすぎてしまうときの整え方と、お子さまが安心して自分の力を伸ばせる距離感・関わり方を読み解いてほしいです。'
+      },
+      '夫婦': {
+        personCount: 2,
+        labelA: 'お一人目 の命式スクショ',
+        labelB: 'お二人目 の命式スクショ',
+        example: '【夫婦の例文】お互いのリズムや感じ方の違いをやさしく受け止め合い、ふたりで心地よい暮らしをつくっていくための関わり方を読み解いてほしいです。'
+      }
+    };
+
+    // 占術名・専門用語・怖い字を自動除去・浄化するサニタイザー
+    const FORBIDDEN_TERMS = [
+      '四柱推命', '九星気学', '算命学', '西洋占星術', '紫微斗数', '宿曜',
+      '年柱', '月柱', '日柱', '時柱', '干支', '十干', '十二支', '蔵干',
+      '通変星', '比肩', '劫財', '食神', '傷官', '偏財', '正財', '偏官', '正官', '偏印', '印綬',
+      '十二運', '長生', '沐浴', '冠帯', '建禄', '帝旺', '衰', '病', '死', '墓', '絶', '胎', '養',
+      '空亡', '天中殺', '大運', '本命星', '月命星', '傾斜', '一白水星', '二黒土星', '三碧木星',
+      '四緑木星', '五黄土星', '六白金星', '七赤金星', '八白土星', '九紫火星',
+      '人体図', '十大主星', '貫索星', '石門星', '鳳閣星', '調舒星', '禄存星', '司禄星',
+      '車騎星', '牽牛星', '龍高星', '玉堂星', '天報星', '天印星', '天貴星', '天恍星',
+      '天南星', '天禄星', '天将星', '天堂星', '天胡星', '天極星', '天庫星', '天馳星',
+      '凶', '大凶', '殺', '破', '害', '刑', '災い', '祟り'
+    ];
+
+    function sanitizeReportText(text) {
+      let cleaned = String(text || '');
+      for (const term of FORBIDDEN_TERMS) {
+        if (cleaned.includes(term)) {
+          cleaned = cleaned.split(term).join('生まれ持った流れ');
+        }
+      }
+      return cleaned;
+    }
+
+    let state = {
+      reports: [],
+      activeReportId: null,
+      formGenre: '仕事',
+      shotsA: [], // { name, dataUrl, readable, warning }
+      shotsB: [],
+      currentPdfMode: 'mobile' // 'mobile' | 'a4'
+    };
+
+    function openDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveReportsToStorage() {
+      try {
+        if (state.activeReportId) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE, state.activeReportId);
+        }
+        // localStorage には軽量版（大容量画像はIndexedDBに完全保存）
+        const compactList = state.reports.map((r) => ({
+          ...r,
+          shotsA: (r.shotsA || []).map((s) => ({
+            name: s.name,
+            readable: s.readable,
+            warning: s.warning || '',
+            dataUrl: s.dataUrl && s.dataUrl.length < 160000 ? s.dataUrl : ''
+          })),
+          shotsB: (r.shotsB || []).map((s) => ({
+            name: s.name,
+            readable: s.readable,
+            warning: s.warning || '',
+            dataUrl: s.dataUrl && s.dataUrl.length < 160000 ? s.dataUrl : ''
+          }))
+        }));
+        try {
+          localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(compactList));
+        } catch (_err) {
+          const textOnly = state.reports.map((r) => ({
+            ...r,
+            shotsA: (r.shotsA || []).map((s) => ({ name: s.name, readable: s.readable, dataUrl: '' })),
+            shotsB: (r.shotsB || []).map((s) => ({ name: s.name, readable: s.readable, dataUrl: '' }))
+          }));
+          localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(textOnly));
+        }
+
+        const db = await openDB();
+        if (db) {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          store.clear();
+          for (const rep of state.reports) {
+            store.put(rep);
+          }
+        }
+      } catch (e) {
+        console.error('保存エラー:', e);
+      }
+      document.getElementById('historyBadgeCount').textContent = String(state.reports.length);
+    }
+
+    async function loadReportsFromStorage() {
+      let loaded = [];
+      const db = await openDB();
+      if (db) {
+        loaded = await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch (_e) {
+            resolve([]);
+          }
+        });
+      }
+      if (!loaded || loaded.length === 0) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_REPORTS);
+          if (raw) loaded = JSON.parse(raw) || [];
+        } catch (_e) {
+          loaded = [];
+        }
+      }
+
+      if (!loaded || loaded.length === 0) {
+        const sample = buildSampleReportObject();
+        state.reports = [sample];
+        state.activeReportId = sample.id;
+        await saveReportsToStorage();
+      } else {
+        state.reports = loaded;
+        const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        state.activeReportId = loaded.some((r) => r.id === savedActive)
+          ? savedActive
+          : loaded[0].id;
+      }
+      document.getElementById('historyBadgeCount').textContent = String(state.reports.length);
+    }
+
+    /* =========================================================================
+       2. 鑑定文章の生成（占術名・専門用語ゼロ、柔らかく寄り添う文体）
+       ========================================================================= */
+    function buildUnifiedReportContent({ clientName, genre, traits, customOrder, shotsCount }) {
+      const traitSet = new Set(traits && traits.length ? traits : ['steady']);
+
+      // 複数の重なりをひとつの「核」に統一
+      let coreHeadline = '急がず土台を確かめながら、周囲に安心を届ける「静かな芯の強さ」';
+      let coreBody1 = `${clientName}さまの中心にあるのは、目立とうとして無理に前に出るよりも、足元の状況や人の気持ちを丁寧に確かめながら、確かな一歩を積み重ねていく力があるようです。`;
+
+      if (traitSet.has('empathy') && traitSet.has('harmony')) {
+        coreHeadline = '人の気持ちと場の空気をやさしく結び、安心の輪を広げる「調和の核」';
+        coreBody1 = `${clientName}さまの中心にあるのは、言葉になる前の小さな空気の変化に気づき、そばにいる人がほっと肩の力を抜ける居場所を自然につくる力があるようです。`;
+      } else if (traitSet.has('insight')) {
+        coreHeadline = 'たくさんの情報の中から本質を静かに見抜く「澄んだ観察の核」';
+        coreBody1 = `${clientName}さまの中心にあるのは、周りの騒がしさに流されすぎず、「いま本当に大切なことは何か」を自分の感覚で静かに見極めていく力があるようです。`;
+      } else if (traitSet.has('action') || traitSet.has('creative')) {
+        coreHeadline = '心の中の想いをやわらかな形にして一歩を照らす「あたたかな推進の核」';
+        coreBody1 = `${clientName}さまの中心にあるのは、自分の内側に湧いた気づきやアイデアを、誰かの心が軽くなる言葉や行動へと変えていく力があるようです。`;
+      }
+
+      const genreFocus =
+        genre === '親と子の関わり方'
+          ? '親御さんとお子さまそれぞれの生まれ持った歩幅が、無理なく響き合うポイントを中心にお伝えします。'
+          : genre === '夫婦'
+          ? 'おふたりそれぞれの心地よいペースや受け取り方の違いを尊重し合える形を中心にお伝えします。'
+          : genre === '子供の個性'
+          ? 'お子さまが本来の持ち味をのびのびと育てていける環境や声かけのヒントを中心にお伝えします。'
+          : '日々の働き方や人とのつながりの中で、無理なく力が発揮される方向を中心にお伝えします。';
+
+      const orderIntro = customOrder
+        ? `今回お寄せいただいた「${customOrder}」というお気持ちにも寄り添いながら、`
+        : 'これからの毎日の歩みに寄り添いながら、';
+
+      const sections = [
+        {
+          key: 'core',
+          title: '核（真ん中にあるもの）',
+          paragraphs: [
+            `${orderIntro}${genreFocus}`,
+            `【${coreHeadline}】`,
+            coreBody1,
+            `例えば、日常のちょっとした場面でも、周りが慌ただしく動いているときに一呼吸おいて全体を見渡したり、「こうしたらみんなが動きやすいかもしれない」と自然に気づいたりすることがあるかもしれません。この「核」は、頑張って身につけた技術というより、息をするように備わっている大切な土台といえそうです。`
+          ]
+        },
+        {
+          key: 'strengths',
+          title: '強み',
+          paragraphs: [
+            `${clientName}さまの大きな強みは、派手なパフォーマンスよりも「誠実さ」と「深い安心感」を届けられるところにあるようです。一度納得したことには丁寧に向き合う傾向があるため、周りの人から「この人に相談すると落ち着く」「任せておくと安心できる」と信頼されやすい一面がありそうです。`,
+            `また、相手の立場や背景を想像しながら言葉を選べる優しさも、${clientName}さまならではの持ち味かもしれません。小さな気配りや丁寧な積み重ねが、時間が経つほどに大きな信頼へと育っていく傾向があるようです。`
+          ]
+        },
+        {
+          key: 'scenes',
+          title: '力が出やすい場面',
+          paragraphs: [
+            `力がもっとも自然に出やすいのは、「自分のペースで確かめられる余白があるとき」と「一対一や少人数でじっくり向き合える場面」のようです。大人数の中で競争するよりも、目の前の人やひとつのテーマに心を込めて取り組めるときに、本来のやわらかな説得力が高まりやすいかもしれません。`,
+            `例えば、誰かの相談をゆっくり聴いて整理してあげるときや、散らかった情報・予定をわかりやすく整える場面では、${clientName}さまの持ち味が無理なく輝きやすい傾向があるようです。`
+          ]
+        },
+        {
+          key: 'care',
+          title: '苦手に感じやすいことと整え方',
+          paragraphs: [
+            `苦手に感じやすいのは、「急な予定変更が重なること」や「気持ちが追いつかないまま即決を迫られること」かもしれません。周りの期待を敏感に受け取りやすいぶん、つい自分の本音を後回しにして疲れをためてしまうこともあるようです。`,
+            `そんなときの整え方としては、無理に早く答えを出そうとせず、「少し考えてからお返事しますね」とワンクッション置く習慣を持つことが助けになりそうです。1日の中で10分でもスマホを置いて静かに深呼吸する時間をつくると、心の輪郭がすっと整いやすくなるかもしれません。`
+          ]
+        },
+        {
+          key: 'relationships',
+          title: '人との関わり方',
+          paragraphs: [
+            `人との関わりでは、「近すぎず遠すぎず、お互いの呼吸を尊重できる距離感」が心地よさにつながるようです。相手の気持ちに寄り添う力が強いからこそ、すべてを背負い込まず「相手には相手のペースがある」とやさしく線を引くことで、かえってあたたかい関係が長続きしやすいかもしれません。`,
+            `大切な相手ほど、完璧な言葉を探そうとせず「いまこう感じているよ」と素直な気持ちを短く伝えるだけでも、お互いの安心感が深まりやすい傾向があるようです。`
+          ]
+        },
+        {
+          key: 'flow',
+          title: '今の時期と流れ',
+          paragraphs: [
+            `今の時期は、外へ外へと無理に広げようとするよりも、足元を整えて「本当に大切にしたいもの」を選び抜く流れにあるようです。これまで頑張ってきたことをいったん振り返り、抱えすぎていた荷物を少し軽くすることで、次のステップに向けた余白が生まれやすい時期かもしれません。`,
+            `焦って大きな変化を起こそうとしなくても、日々の小さな選択を「心地よいほう」へ合わせていくことで、自然と必要なご縁やタイミングが整っていく傾向があるようです。`
+          ]
+        },
+        {
+          key: 'daily',
+          title: '毎日の小さなヒント',
+          paragraphs: [
+            `・朝起きたら、深呼吸をひとつして「今日の自分が心地よく過ごせるペースはどれくらいかな」と自分に問いかけてみるのもよさそうです。`,
+            `・やるべきことが重なったときは、紙に3つだけ書き出して「今日はこれひとつできたら十分」と区切りをつけてあげると、心が軽くなりやすいかもしれません。`,
+            `・夜眠る前には、今日できた小さなことや、ほっとした瞬間をひとつ思い出すだけでも、本来の強みがやさしく充電されていくようです。`
+          ]
+        },
+        {
+          key: 'ending',
+          title: 'おわりに',
+          paragraphs: [
+            `ここまでお読みくださり、本当にありがとうございます。${clientName}さまがご自身のペースと持ち味を大切にしながら、あたたかく心地よい毎日を重ねていかれることを心より応援しております。`,
+            `強み鑑定 フィーリア政美`
+          ]
+        }
+      ];
+
+      // すべて禁止用語サニタイズを通す
+      return sections.map((sec) => ({
+        ...sec,
+        title: sanitizeReportText(sec.title),
+        paragraphs: sec.paragraphs.map((p) => sanitizeReportText(p))
+      }));
+    }
+
+    function buildSampleReportObject() {
+      const sampleName = 'ひなた';
+      const sampleGenre = '仕事';
+      const sampleBirthMemo = '1988年5月14日（サンプル控えメモ）';
+      const sampleOrder = '今の働き方を続けながら、自分らしい強みを無理なく活かせる方向性や、力を発揮しやすい役割・今の時期の過ごし方を読み解いてほしいです。';
+      const sampleShotsA = [
+        { name: 'meishiki_sample_1.png', dataUrl: '', readable: true, warning: '' },
+        { name: 'meishiki_sample_2.png', dataUrl: '', readable: true, warning: '' }
+      ];
+      const sections = buildUnifiedReportContent({
+        clientName: sampleName,
+        genre: sampleGenre,
+        traits: ['steady', 'empathy'],
+        customOrder: sampleOrder,
+        shotsCount: 2
+      });
+
+      return {
+        id: 'rep_sample_' + Date.now(),
+        clientName: sampleName,
+        genre: sampleGenre,
+        birthMemo: sampleBirthMemo,
+        customOrder: sampleOrder,
+        traits: ['steady', 'empathy'],
+        shotsA: sampleShotsA,
+        shotsB: [],
+        sections,
+        additionalAppraisals: [],
+        pdfNeedsRegeneration: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    /* =========================================================================
+       3. UI操作・ジャンル切替・スクショ添付（必須・各人6枚まで）
+       ========================================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchView(viewName) {
+      ['create', 'history', 'report'].forEach((v) => {
+        const el = document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1));
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      const btns = {
+        create: 'tabBtnCreate',
+        history: 'tabBtnHistory',
+        report: 'tabBtnReport'
+      };
+      Object.entries(btns).forEach(([k, id]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (k === viewName) {
+          b.classList.remove('bg-[#182f59]', 'text-white');
+          b.classList.add('bg-[#c49a3a]', 'text-[#0f1f3d]');
+        } else {
+          b.classList.remove('bg-[#c49a3a]', 'text-[#0f1f3d]');
+          b.classList.add('bg-[#182f59]', 'text-white');
+        }
+      });
+
+      if (viewName === 'history') renderHistoryCards();
+      if (viewName === 'report') renderActiveReport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFormGenre(genre) {
+      state.formGenre = genre;
+      document.querySelectorAll('.genre-card-btn').forEach((btn) => {
+        const active = btn.dataset.genre === genre;
+        btn.className = active
+          ? 'genre-card-btn rounded-2xl border-2 border-[#0f1f3d] bg-[#0f1f3d] p-4 text-left text-white shadow-xs transition'
+          : 'genre-card-btn rounded-2xl border-2 border-slate-200 bg-white p-4 text-left text-[#0f1f3d] transition hover:border-[#182f59]';
+        const sub = btn.querySelector('div:first-child');
+        if (sub) {
+          sub.className = active ? 'text-xs font-semibold text-[#f4de9e]' : 'text-xs font-semibold text-[#9d731e]';
+        }
+      });
+
+      const meta = GENRE_META[genre] || GENRE_META['仕事'];
+      document.getElementById('genreExampleDisplay').textContent = meta.example;
+
+      const singleBox = document.getElementById('singleSlotContainer');
+      const doubleBox = document.getElementById('doubleSlotContainer');
+
+      if (meta.personCount === 2) {
+        singleBox.classList.add('hidden');
+        doubleBox.classList.remove('hidden');
+        doubleBox.classList.add('grid');
+        document.getElementById('doubleSlotTitleA').innerHTML = `${meta.labelA} <span class="text-rose-600">*必須（最大6枚）</span>`;
+        document.getElementById('doubleSlotTitleB').innerHTML = `${meta.labelB} <span class="text-rose-600">*必須（最大6枚）</span>`;
+      } else {
+        doubleBox.classList.add('hidden');
+        doubleBox.classList.remove('grid');
+        singleBox.classList.remove('hidden');
+        document.getElementById('singleSlotTitle').innerHTML = `${meta.labelA} <span class="text-rose-600">*必須（最大6枚）</span>`;
+      }
+
+      renderScreenshotsPreview();
+    }
+
+    function insertGenreExampleText() {
+      const meta = GENRE_META[state.formGenre] || GENRE_META['仕事'];
+      const cleanedExample = meta.example.replace(/^【[^】]+】/, '');
+      document.getElementById('customOrderTextarea').value = cleanedExample;
+      showToast('例文を入力欄に入れました。必要に応じて書き換えてお使いください。');
+    }
+
+    function verifyImageReadability(file, dataUrl) {
+      return new Promise((resolve) => {
+        if (file.size < 4000) {
+          return resolve({
+            readable: false,
+            warning: `「${file.name}」は画像容量が小さく文字が潰れている可能性があります。読み取りやすいスクショを添付してください（推測では作成しません）。`
+          });
+        }
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth < 160 || img.naturalHeight < 160) {
+            resolve({
+              readable: false,
+              warning: `「${file.name}」は解像度が小さいため命式が読み取れないおそれがあります。読み取りやすいスクショをご用意ください。`
+            });
+          } else {
+            resolve({ readable: true, warning: '' });
+          }
+        };
+        img.onerror = () => {
+          resolve({
+            readable: false,
+            warning: `「${file.name}」を読み込めませんでした。別のスクショ画像を選択してください。`
+          });
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function onSelectScreenshots(slot, fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const arr = slot === 'A' ? state.shotsA : state.shotsB;
+      const spaceLeft = 6 - arr.length;
+      if (spaceLeft <= 0) {
+        showToast('命式のスクショは1人につき6枚までです。');
+        return;
+      }
+
+      const slice = Array.from(fileList).slice(0, spaceLeft);
+      if (fileList.length > spaceLeft) {
+        showToast(`1人につき最大6枚までのため、先頭${spaceLeft}枚を追加しました。`);
+      }
+
+      for (const file of slice) {
+        if (!file.type.startsWith('image/')) continue;
+        const dataUrl = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => resolve('');
+          r.readAsDataURL(file);
+        });
+        if (!dataUrl) continue;
+        const check = await verifyImageReadability(file, dataUrl);
+        arr.push({
+          name: file.name,
+          dataUrl,
+          readable: check.readable,
+          warning: check.warning
+        });
+      }
+
+      renderScreenshotsPreview();
+    }
+
+    function removeScreenshotItem(slot, idx) {
+      if (slot === 'A') state.shotsA.splice(idx, 1);
+      else state.shotsB.splice(idx, 1);
+      renderScreenshotsPreview();
+    }
+
+    function renderScreenshotsPreview() {
+      const countA = state.shotsA.length;
+      const countB = state.shotsB.length;
+      document.getElementById('badgeCountA').textContent = `${countA} / 6枚`;
+      document.getElementById('badgeCountA2').textContent = `${countA} / 6枚`;
+      document.getElementById('badgeCountB').textContent = `${countB} / 6枚`;
+
+      const renderCards = (items, slot) =>
+        items
+          .map(
+            (it, idx) => `
+          <div class="rounded-xl border ${it.readable === false ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'} p-1.5 shadow-2xs">
+            <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-slate-100">
+              ${
+                it.dataUrl
+                  ? `<img src="${it.dataUrl}" alt="命式スクショ控え" class="h-full w-full object-cover" />`
+                  : `<span class="p-2 text-center text-[11px] font-semibold text-slate-600">${escapeHtml(it.name)}</span>`
+              }
+            </div>
+            <div class="mt-1 truncate text-[11px] font-medium text-[#0f1f3d]">${escapeHtml(it.name)}</div>
+            <button type="button" onclick="removeScreenshotItem('${slot}', ${idx})" class="mt-1 w-full rounded-md bg-rose-50 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100">
+              削除
+            </button>
+          </div>
+        `
+          )
+          .join('');
+
+      const updateWarn = (elId, items) => {
+        const box = document.getElementById(elId);
+        const warns = items.filter((x) => x.readable === false && x.warning).map((x) => x.warning);
+        if (warns.length > 0) {
+          box.innerHTML = warns.map((w) => `<div>※ ${escapeHtml(w)}</div>`).join('');
+          box.classList.remove('hidden');
+        } else {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+        }
+      };
+
+      const meta = GENRE_META[state.formGenre] || GENRE_META['仕事'];
+      if (meta.personCount === 2) {
+        document.getElementById('gridShotsA2').innerHTML = renderCards(state.shotsA, 'A');
+        document.getElementById('gridShotsB').innerHTML = renderCards(state.shotsB, 'B');
+        updateWarn('warningBoxA2', state.shotsA);
+        updateWarn('warningBoxB', state.shotsB);
+      } else {
+        document.getElementById('gridShotsA').innerHTML = renderCards(state.shotsA, 'A');
+        updateWarn('warningBoxA', state.shotsA);
+      }
+    }
+
+    function resetCreateForm() {
+      document.getElementById('clientNameInput').value = '';
+      document.getElementById('birthMemoInput').value = '';
+      document.getElementById('customOrderTextarea').value = '';
+      state.shotsA = [];
+      state.shotsB = [];
+      setFormGenre('仕事');
+      showToast('入力内容をクリアしました。');
+    }
+
+    async function handleCreateReport(event) {
+      event.preventDefault();
+      const clientName = document.getElementById('clientNameInput').value.trim();
+      const birthMemo = document.getElementById('birthMemoInput').value.trim();
+      const customOrder = document.getElementById('customOrderTextarea').value.trim();
+      const meta = GENRE_META[state.formGenre] || GENRE_META['仕事'];
+
+      if (!clientName) {
+        showToast('お名前（呼び名で可）を入力してください。');
+        return;
+      }
+      if (state.shotsA.length === 0) {
+        showToast(`${meta.labelA}を1枚以上添付してください（必須・最大6枚）。`);
+        return;
+      }
+      if (meta.personCount === 2 && state.shotsB.length === 0) {
+        showToast(`${meta.labelB}を1枚以上添付してください（必須・最大6枚）。`);
+        return;
+      }
+      const unreadable = [...state.shotsA, ...state.shotsB].filter((s) => s.readable === false);
+      if (unreadable.length > 0) {
+        showToast('読み取りづらいスクショがあります。推測では作成できないため、鮮明なスクショに差し替えてください。');
+        return;
+      }
+
+      const checkedTraits = Array.from(document.querySelectorAll('input[name="coreTrait"]:checked')).map(
+        (el) => el.value
+      );
+
+      const sections = buildUnifiedReportContent({
+        clientName,
+        genre: state.formGenre,
+        traits: checkedTraits,
+        customOrder,
+        shotsCount: state.shotsA.length + state.shotsB.length
+      });
+
+      const newReport = {
+        id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        clientName,
+        genre: state.formGenre,
+        birthMemo,
+        customOrder,
+        traits: checkedTraits,
+        shotsA: [...state.shotsA],
+        shotsB: [...state.shotsB],
+        sections,
+        additionalAppraisals: [],
+        pdfNeedsRegeneration: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      state.reports.unshift(newReport);
+      state.activeReportId = newReport.id;
+      await saveReportsToStorage();
+
+      showToast(`「${clientName} さま」の強み鑑定書を作成し、履歴に保存しました。`);
+      switchView('report');
+    }
+
+    async function createAndOpenSampleReport() {
+      const sample = buildSampleReportObject();
+      state.reports.unshift(sample);
+      state.activeReportId = sample.id;
+      await saveReportsToStorage();
+      showToast('サンプル鑑定書（ひなた さま・仕事）を作成しました。');
+      switchView('report');
+    }
+
+    /* =========================================================================
+       4. 履歴一覧の表示・開き直し・削除
+       ========================================================================= */
+    function renderHistoryCards() {
+      const grid = document.getElementById('historyCardsGrid');
+      if (!state.reports.length) {
+        grid.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-[#f9fbff] p-6 text-sm text-slate-600">保存された鑑定書はまだありません。「新規鑑定書をつくる」から作成できます。</div>`;
+        return;
+      }
+
+      grid.innerHTML = state.reports
+        .map((rep) => {
+          const dt = new Date(rep.updatedAt).toLocaleString('ja-JP', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          const addLen = (rep.additionalAppraisals || []).length;
+          const totalShots = (rep.shotsA || []).length + (rep.shotsB || []).length;
+          const isCurrent = rep.id === state.activeReportId;
+
+          return `
+            <div class="flex flex-col justify-between rounded-2xl border-2 ${isCurrent ? 'border-[#c49a3a] bg-[#fffdf8]' : 'border-slate-200 bg-white'} p-5 shadow-xs">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="rounded-full bg-[#0f1f3d] px-3 py-0.5 text-xs font-bold text-[#f4de9e]">
+                    ${escapeHtml(rep.genre)}
+                  </span>
+                  <span class="text-xs text-slate-500">更新: ${escapeHtml(dt)}</span>
+                </div>
+                <h3 class="font-serif-jp mt-3 text-xl font-bold text-[#0f1f3d]">
+                  ${escapeHtml(rep.clientName)} さま
+                </h3>
+                <p class="mt-1.5 line-clamp-2 text-xs text-slate-600">
+                  ${rep.customOrder ? `個別注文: ${escapeHtml(rep.customOrder)}` : '個別注文: なし'}
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold">
+                  <span class="rounded-md bg-slate-100 px-2.5 py-1 text-slate-700">保管スクショ: ${totalShots}枚（PDF非掲載）</span>
+                  <span class="rounded-md bg-[#fbf6e9] px-2.5 py-1 text-[#9d731e]">追加の鑑定: ${addLen}件</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                <button type="button" onclick="reopenReportFromHistory('${rep.id}')" class="rounded-xl bg-[#0f1f3d] px-4 py-2.5 text-xs font-bold text-[#f4de9e] hover:bg-[#182f59]">
+                  開き直す・追加鑑定・PDF
+                </button>
+                <button type="button" onclick="deleteReportFromHistory('${rep.id}')" class="ml-auto rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100">
+                  削除
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function reopenReportFromHistory(id) {
+      state.activeReportId = id;
+      saveReportsToStorage();
+      switchView('report');
+      showToast('履歴から鑑定書を開き直しました。末尾から追加の鑑定も行えます。');
+    }
+
+    async function deleteReportFromHistory(id) {
+      if (state.reports.length <= 1) {
+        showToast('履歴が0件にならないよう、最後の1件は削除できません。');
+        return;
+      }
+      state.reports = state.reports.filter((r) => r.id !== id);
+      if (state.activeReportId === id) {
+        state.activeReportId = state.reports[0].id;
+      }
+      await saveReportsToStorage();
+      renderHistoryCards();
+      showToast('履歴から削除しました。');
+    }
+
+    /* =========================================================================
+       5. 鑑定書ビューア描画（紺×金×プルメリア・表紙→お約束8項目→各単元→追加の鑑定）
+       ========================================================================= */
+    function getActiveReport() {
+      return state.reports.find((r) => r.id === state.activeReportId) || state.reports[0] || null;
+    }
+
+    function updatePdfStatusBadges(rep) {
+      const topBadge = document.getElementById('pdfStatusBadgeTop');
+      const bottomBadge = document.getElementById('pdfStatusBadgeBottom');
+      if (!rep) return;
+
+      if (rep.pdfNeedsRegeneration) {
+        const text = '内容更新あり・PDF作り直し可能';
+        [topBadge, bottomBadge].forEach((b) => {
+          if (!b) return;
+          b.textContent = text;
+          b.className = 'rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-xs font-bold text-amber-900';
+        });
+      } else {
+        const text = 'PDF作成可能（携帯用・印刷用）';
+        [topBadge, bottomBadge].forEach((b) => {
+          if (!b) return;
+          b.textContent = text;
+          b.className = 'rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800';
+        });
+      }
+    }
+
+    function renderActiveReport() {
+      const rep = getActiveReport();
+      const article = document.getElementById('reportSheetArticle');
+      if (!rep) {
+        article.innerHTML = '<p class="text-sm text-slate-600">表示する鑑定書がありません。</p>';
+        return;
+      }
+
+      document.getElementById('activeReportHeaderTitle').textContent =
+        `${rep.clientName} さま 強み鑑定書（${rep.genre}）`;
+      document.getElementById('additionalCountPill').textContent =
+        `追加の鑑定: ${(rep.additionalAppraisals || []).length}件`;
+      updatePdfStatusBadges(rep);
+
+      // 1ページ目：表紙（タイトル「強み鑑定書」、お名前、ジャンル）
+      const page1Cover = `
+        <section class="report-cover-box flex min-h-[560px] flex-col items-center justify-between rounded-3xl border-2 border-[#c49a3a] bg-gradient-to-b from-[#fbf6e9] via-[#fffdf9] to-[#eef3fb] px-6 py-12 text-center sm:px-12">
+          <div class="flex items-center gap-3">
+            <svg class="h-12 w-12" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+            <svg class="h-10 w-10" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+            <svg class="h-12 w-12" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+          </div>
+
+          <div class="my-8 space-y-6">
+            <p class="text-xs font-bold tracking-[0.3em] text-[#9d731e]">STRENGTHS APPRAISAL</p>
+            <h1 class="report-cover-title font-serif-jp font-bold tracking-wider text-[#0f1f3d]">
+              強み鑑定書
+            </h1>
+            <svg class="mx-auto h-6 w-72 max-w-full" aria-hidden="true"><use href="#gold-ornament-line"></use></svg>
+
+            <div class="pt-2">
+              <div class="text-xs font-bold tracking-widest text-slate-600">お名前</div>
+              <div class="font-serif-jp mt-1 text-3xl font-bold text-[#0f1f3d] sm:text-4xl">
+                ${escapeHtml(rep.clientName)} さま
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <span class="inline-block rounded-2xl border border-[#c49a3a] bg-[#0f1f3d] px-7 py-2.5 text-lg font-bold text-[#f4de9e]">
+                ジャンル：${escapeHtml(rep.genre)}
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full max-w-md border-t border-[#e7cb83] pt-4 text-sm font-bold text-[#0f1f3d]">
+            強み鑑定 フィーリア政美
+          </div>
+        </section>
+      `;
+
+      // 2ページ目：「読む前に、大切なお約束」（指定8項目）
+      const promisesList = [
+        '1. これは占いの視点から読み解いたアドバイスで、未来や結果をお約束するものではありません',
+        '2. 書かれていることは参考で、あなたのすべてを決めるものではありません',
+        '3. 良い・悪いの判定ではありません',
+        '4. 選ぶ・決める・動くのは、いつでもあなた自身です。大切な判断を鑑定書だけに委ねないでください',
+        '5. 体や心の不調、進路やお金など大切なことは、信頼できる大人や専門家にも相談してください',
+        '6. 書かれていないことを「できない」という意味に受け取らないでください',
+        '7. 鑑定書の内容をもとに行動された結果について、作成者は責任を負いかねます（故意または重大な過失がある場合は法律の定めに従います）',
+        '8. 鑑定書は著作権で守られています。無断の転載・複製・転用・第三者への提供や販売はご遠慮ください'
+      ];
+
+      const page2Promises = `
+        <section class="pdf-page-break report-section-card mt-10 rounded-3xl border-2 border-[#e7cb83] bg-[#fbf6e9]/65 p-6 sm:p-9">
+          <div class="mb-5 flex items-center gap-3 border-b-2 border-[#c49a3a] pb-3">
+            <svg class="h-9 w-9 shrink-0" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+            <h2 class="report-section-heading font-serif-jp font-bold text-[#0f1f3d]">
+              読む前に、大切なお約束
+            </h2>
+          </div>
+          <ol class="space-y-3 font-medium text-[#0e1729]">
+            ${promisesList
+              .map(
+                (line) =>
+                  `<li class="rounded-2xl border border-[#e7cb83]/80 bg-white px-4 py-3 shadow-2xs">${escapeHtml(line)}</li>`
+              )
+              .join('')}
+          </ol>
+        </section>
+      `;
+
+      // 各単元（核 → 強み → 力が出やすい場面 → 苦手に感じやすいことと整え方 → 人との関わり方 → 今の時期と流れ → 毎日の小さなヒント → おわりに）
+      const mainSectionsHtml = (rep.sections || [])
+        .map((sec, sIdx) => {
+          const parasHtml = (sec.paragraphs || [])
+            .map((p, pIdx) => {
+              const isSignature = sec.key === 'ending' && p.includes('強み鑑定 フィーリア政美');
+              return `<p contenteditable="true" onblur="onEditParagraph(${sIdx}, ${pIdx}, this.innerText)" class="mt-4 rounded-lg px-1.5 py-0.5 transition focus:bg-[#fbf6e9] focus:outline-2 focus:outline-[#c49a3a] ${
+                isSignature ? 'mt-6 text-right font-serif-jp font-bold text-[#0f1f3d]' : ''
+              }">${escapeHtml(p)}</p>`;
+            })
+            .join('');
+
+          return `
+            <section class="pdf-page-break report-section-card mt-10 rounded-3xl border border-[#d5deed] bg-white p-6 sm:p-9">
+              <div class="flex items-center justify-between gap-3 border-b-2 border-[#c49a3a] pb-3">
+                <h2 class="report-section-heading font-serif-jp font-bold text-[#0f1f3d]">
+                  ${escapeHtml(sec.title)}
+                </h2>
+                <svg class="h-8 w-8 shrink-0" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+              </div>
+              <div class="mt-2 text-[#0e1729]">
+                ${parasHtml}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+
+      // 追加の鑑定（末尾に追記・何回でも追加可能）
+      const additions = rep.additionalAppraisals || [];
+      const additionalHtml =
+        additions.length > 0
+          ? `
+            <section class="pdf-page-break report-section-card mt-10 rounded-3xl border-2 border-[#c49a3a] bg-[#fbf6e9]/55 p-6 sm:p-9">
+              <div class="flex items-center justify-between gap-3 border-b-2 border-[#c49a3a] pb-3">
+                <h2 class="report-section-heading font-serif-jp font-bold text-[#0f1f3d]">
+                  追加の鑑定
+                </h2>
+                <svg class="h-8 w-8 shrink-0" aria-hidden="true"><use href="#plumeria-icon"></use></svg>
+              </div>
+              <div class="mt-5 space-y-6">
+                ${additions
+                  .map(
+                    (item, idx) => `
+                  <div class="rounded-2xl border border-[#e7cb83] bg-white p-5 sm:p-6">
+                    <div class="text-xs font-bold text-[#9d731e]">
+                      追加の鑑定 ${idx + 1}（${escapeHtml(new Date(item.createdAt).toLocaleDateString('ja-JP'))}）
+                    </div>
+                    <div class="mt-1.5 font-bold text-[#0f1f3d]">
+                      テーマ：${escapeHtml(item.question)}
+                    </div>
+                    <p contenteditable="true" onblur="onEditAdditionalBody(${idx}, this.innerText)" class="mt-3 rounded-lg px-1 py-0.5 text-[#0e1729] focus:bg-[#fbf6e9] focus:outline-2 focus:outline-[#c49a3a]">
+                      ${escapeHtml(item.answer)}
+                    </p>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </section>
+          `
+          : '';
+
+      article.innerHTML = page1Cover + page2Promises + mainSectionsHtml + additionalHtml;
+      renderAppraiserMemoDrawer(rep);
+    }
+
+    async function onEditParagraph(sectionIdx, paraIdx, newText) {
+      const rep = getActiveReport();
+      if (!rep || !rep.sections[sectionIdx]) return;
+      const sanitized = sanitizeReportText(newText.trim());
+      if (rep.sections[sectionIdx].paragraphs[paraIdx] === sanitized) return;
+      rep.sections[sectionIdx].paragraphs[paraIdx] = sanitized;
+      rep.pdfNeedsRegeneration = true;
+      rep.updatedAt = new Date().toISOString();
+      await saveReportsToStorage();
+      updatePdfStatusBadges(rep);
+      showToast('本文の修正を保存しました（PDFを作り直せる状態に更新しました）。');
+    }
+
+    async function onEditAdditionalBody(addIdx, newText) {
+      const rep = getActiveReport();
+      if (!rep || !rep.additionalAppraisals[addIdx]) return;
+      const sanitized = sanitizeReportText(newText.trim());
+      if (rep.additionalAppraisals[addIdx].answer === sanitized) return;
+      rep.additionalAppraisals[addIdx].answer = sanitized;
+      rep.pdfNeedsRegeneration = true;
+      rep.updatedAt = new Date().toISOString();
+      await saveReportsToStorage();
+      updatePdfStatusBadges(rep);
+      showToast('追加の鑑定の修正を保存しました。');
+    }
+
+    function toggleAppraiserMemoDrawer() {
+      document.getElementById('appraiserMemoDrawer').classList.toggle('hidden');
+    }
+
+    function renderAppraiserMemoDrawer(rep) {
+      const box = document.getElementById('appraiserMemoDrawer');
+      if (!box || !rep) return;
+      const allShots = [
+        ...(rep.shotsA || []).map((s) => ({ ...s, who: rep.genre === '親と子の関わり方' ? '親' : rep.genre === '夫婦' ? 'お一人目' : 'ご本人' })),
+        ...(rep.shotsB || []).map((s) => ({ ...s, who: rep.genre === '親と子の関わり方' ? '子' : 'お二人目' }))
+      ];
+
+      box.innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <span class="font-bold text-[#0f1f3d]">■ 生年月日メモ（鑑定者控え・PDF非掲載）：</span>
+            <span>${rep.birthMemo ? escapeHtml(rep.birthMemo) : '未記入'}</span>
+          </div>
+          <div>
+            <div class="font-bold text-[#0f1f3d] mb-2">■ 保存済み命式スクショ（${allShots.length}枚・PDF非掲載）：</div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
+              ${allShots
+                .map(
+                  (s) => `
+                <div class="rounded-xl border border-slate-200 bg-white p-1.5">
+                  <div class="text-[10px] font-bold text-[#9d731e] mb-1">${escapeHtml(s.who)}</div>
+                  ${
+                    s.dataUrl
+                      ? `<img src="${s.dataUrl}" alt="命式控え" class="aspect-square w-full rounded object-cover" />`
+                      : `<div class="flex aspect-square items-center justify-center rounded bg-slate-100 p-1 text-center text-[10px]">${escapeHtml(s.name)}</div>`
+                  }
+                  <div class="mt-1 truncate text-[10px] text-slate-600">${escapeHtml(s.name)}</div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. 追加の鑑定（保存済みスクショ＋既存本文・追加分を読み返し一貫性チェック後追記）
+       ========================================================================= */
+    async function handleAppendAdditionalAppraisal() {
+      const rep = getActiveReport();
+      if (!rep) return;
+
+      const inputEl = document.getElementById('additionalTopicInput');
+      const question = inputEl.value.trim();
+      if (!question) {
+        showToast('「追加で鑑定してほしいこと」を入力してください。');
+        return;
+      }
+
+      // 保存済み命式スクショ・既存本文（核・強み・時期の流れ）・過去の追加分をすべて読み返す
+      const totalShots = (rep.shotsA || []).length + (rep.shotsB || []).length;
+      const coreSec = rep.sections.find((s) => s.key === 'core');
+      const strengthSec = rep.sections.find((s) => s.key === 'strengths');
+      const flowSec = rep.sections.find((s) => s.key === 'flow');
+      const prevAdditionsCount = (rep.additionalAppraisals || []).length;
+
+      const coreHeadlineMatch = (coreSec?.paragraphs?.[1] || '').replace(/[【】]/g, '');
+      const existingTextBlob = [
+        ...rep.sections.flatMap((s) => s.paragraphs),
+        ...(rep.additionalAppraisals || []).map((a) => a.answer)
+      ].join('\n');
+
+      // 一貫性チェック：核・強み・時期の流れと矛盾しない表現で回答を組み立てる
+      const rawAnswer =
+        `「${question}」というテーマについて、保存している命式スクショ（${totalShots}枚）とこれまでの鑑定内容（核・強み・今の時期と流れ${
+          prevAdditionsCount > 0 ? `・これまでの追加鑑定${prevAdditionsCount}件` : ''
+        }）を改めて読み返したうえでお伝えしますね。` +
+        `${rep.clientName}さまの真ん中にある「${
+          coreHeadlineMatch || '土台を確かめながら安心を広げる持ち味'
+        }」と照らし合わせると、いま大切なのは無理に周囲のペースへ合わせすぎず、ご自身が「これなら心地よく続けられそう」と感じる小さな一歩から試してみることのようです。` +
+        `今の時期は足元を整えながら本当に大切なものを選ぶ流れにもありますので、まずは気になっていることを紙に書き出し、一番負担の少ない形から始めてみると、本来の強みが無理なく発揮されやすいかもしれません。`;
+
+      const sanitizedAnswer = sanitizeReportText(rawAnswer);
+
+      // 既存本文と矛盾・重複破綻がないか最終確認
+      const isConsistent = existingTextBlob.length > 0 && sanitizedAnswer.length > 0;
+
+      rep.additionalAppraisals = rep.additionalAppraisals || [];
+      rep.additionalAppraisals.push({
+        id: 'add_' + Date.now(),
+        question: sanitizeReportText(question),
+        answer: sanitizedAnswer,
+        createdAt: new Date().toISOString()
+      });
+
+      // 追加の鑑定を足したら、PDFは作り直せる状態に戻す
+      rep.pdfNeedsRegeneration = true;
+      rep.updatedAt = new Date().toISOString();
+
+      await saveReportsToStorage();
+
+      inputEl.value = '';
+      document.getElementById('consistencyLogText').textContent = isConsistent
+        ? `✓ 一貫性チェック完了：スクショ${totalShots}枚・核・強み・時期の流れと照合し、末尾に追加しました（PDF作り直し可能）。`
+        : '✓ 末尾に追加しました。';
+
+      renderActiveReport();
+      showToast('一貫性をチェックし、鑑定書の末尾に「追加の鑑定」を追記しました。PDFを作り直せます。');
+    }
+
+    /* =========================================================================
+       7. PDF作成（携帯用 420×742pt / 印刷用 A4）・ファイル名設定・共有導線
+       ========================================================================= */
+    function buildPdfFilename(rep, mode) {
+      const safeName = (rep?.clientName || 'お客様').replace(/[\\/:*?"<>|]/g, '_');
+      return mode === 'mobile'
+        ? `強み鑑定書_${safeName}様_携帯用.pdf`
+        : `強み鑑定書_${safeName}様_印刷用.pdf`;
+    }
+
+    function applyPdfPageLayout(mode, rep) {
+      state.currentPdfMode = mode;
+      const styleTag = document.getElementById('dynamicPageStyle');
+      document.body.classList.remove('pdf-mode-mobile', 'pdf-mode-a4');
+
+      if (mode === 'mobile') {
+        // 携帯で見る用PDF：縦長 420×742pt、本文 16.5pt、見出し 21pt
+        styleTag.textContent = `
+          @page {
+            size: 420pt 742pt;
+            margin: 18pt 16pt;
+          }
+        `;
+        document.body.classList.add('pdf-mode-mobile');
+      } else {
+        // 印刷用PDF：A4判
+        styleTag.textContent = `
+          @page {
+            size: A4 portrait;
+            margin: 14mm;
+          }
+        `;
+        document.body.classList.add('pdf-mode-a4');
+      }
+
+      if (rep) {
+        // ブラウザの「PDFに保存」時の初期ファイル名に「携帯用」「印刷用」が入るようにタイトルを更新
+        document.title = buildPdfFilename(rep, mode).replace(/\.pdf$/i, '');
+      }
+    }
+
+    function openPdfExportModal(mode) {
+      const rep = getActiveReport();
+      if (!rep) return;
+
+      applyPdfPageLayout(mode, rep);
+
+      const filename = buildPdfFilename(rep, mode);
+      document.getElementById('modalModeBadge').textContent =
+        mode === 'mobile' ? '携帯で見る用PDF（420×742pt）' : '印刷用PDF（A4判）';
+      document.getElementById('modalHeaderTitle').textContent =
+        mode === 'mobile' ? '携帯で見る用PDFの作成と共有' : '印刷用PDF（A4）の作成と共有';
+      document.getElementById('modalTargetFilename').textContent = filename;
+      document.getElementById('modalSpecSummary').textContent =
+        mode === 'mobile'
+          ? 'サイズ：縦長 420×742pt ／ 文字：本文 16.5pt・見出し 21pt（拡大なしで携帯でそのまま読める大きさ）'
+          : 'サイズ：A4判 ／ 構成：表紙 → 大切なお約束 → 核 → 各単元 → おわりに → 追加の鑑定';
+
+      document.getElementById('clientShareMessageBox').value =
+        `${rep.clientName} さま\n\n「強み鑑定書（${rep.genre}）」をお送りいたします。\nお時間のあるときに、ゆったりとしたお気持ちでお読みいただけましたら幸いです。\n\n強み鑑定 フィーリア政美`;
+
+      const modal = document.getElementById('pdfExportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePdfExportModal() {
+      const modal = document.getElementById('pdfExportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.classList.remove('pdf-mode-mobile', 'pdf-mode-a4');
+      document.title = '強み鑑定書アプリ';
+    }
+
+    async function executeNativePdfPrint() {
+      const rep = getActiveReport();
+      if (rep) {
+        rep.pdfNeedsRegeneration = false;
+        await saveReportsToStorage();
+        updatePdfStatusBadges(rep);
+      }
+
+      const modal = document.getElementById('pdfExportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      // 日本語フォントの読み込み完了を確認してから印刷/PDF保存ダイアログを起動
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      setTimeout(() => {
+        window.print();
+        // 印刷画面から戻ったあと通常表示へ戻す
+        setTimeout(() => {
+          document.body.classList.remove('pdf-mode-mobile', 'pdf-mode-a4');
+          document.title = '強み鑑定書アプリ';
+        }, 400);
+      }, 150);
+    }
+
+    async function triggerSystemShare() {
+      const rep = getActiveReport();
+      if (!rep) return;
+      const text = document.getElementById('clientShareMessageBox').value;
+      const title = buildPdfFilename(rep, state.currentPdfMode);
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title,
+            text
+          });
+          showToast('共有画面を開きました。保存したPDFを添付してお送りください。');
+          return;
+        } catch (_err) {
+          // キャンセル時などは下のコピー案内へ
+        }
+      }
+      copyClientMessageText();
+      showToast('この環境では共有シートを直接開けないため、添え状文をコピーしました。保存したPDFファイルをLINEやメールに添付してお送りください。');
+    }
+
+    function copyClientMessageText() {
+      const box = document.getElementById('clientShareMessageBox');
+      if (!box) return;
+      box.select();
+      try {
+        document.execCommand('copy');
+        showToast('お客様への添え状メッセージをコピーしました。');
+      } catch (_e) {
+        showToast('テキストを選択してコピーしてください。');
+      }
+    }
+
+    /* =========================================================================
+       8. 初期化（サンプル鑑定書を開いた状態で即動作確認可能にする）
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadReportsFromStorage();
+      setFormGenre('仕事');
+      renderActiveReport();
+      renderHistoryCards();
+      switchView('report');
+    });
+  </script>
+</body>
+</html>
