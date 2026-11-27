@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>強み鑑定書 作成スタジオ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 可読性と品格を兼ね備えた明朝・ゴシック -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#0B192C',
+              900: '#112240',
+              800: '#1A325C',
+              700: '#24437A',
+              600: '#315799',
+            },
+            gold: {
+              300: '#F3E5AB',
+              400: '#E5C667',
+              500: '#D4AF37',
+              600: '#B59024',
+              700: '#8F6F16',
+            },
+            plumeria: {
+              cream: '#FFFDF8',
+              yellow: '#FDE047',
+              petal: '#FFF9E6',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Shippori Mincho"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ベース背景・文字色 */
+    body {
+      background-color: #0B192C;
+      color: #0B192C;
+      font-family: 'Noto Sans JP', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 老眼でも携帯でスラスラ読める大きく濃い本文スタイル（18.5px〜20px相当） */
+    .kantei-body-text {
+      font-size: 1.16rem; /* 約18.5px */
+      line-height: 2.08;
+      letter-spacing: 0.04em;
+      color: #0B192C;
+      font-weight: 500;
+    }
+
+    @media (min-width: 768px) {
+      .kantei-body-text {
+        font-size: 1.24rem; /* 約19.8px */
+      }
+    }
+
+    /* シャンパンゴールドの枠線・立体感 */
+    .gold-border-card {
+      border: 1.5px solid #D4AF37;
+      box-shadow: 0 12px 28px -6px rgba(11, 25, 44, 0.35);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #B59024 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #B59024 100%);
+      color: #0B192C;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.38);
+    }
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.55);
+      filter: brightness(1.04);
+    }
+    .gold-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* スクロールバー装飾 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #112240;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4AF37;
+      border-radius: 9999px;
+    }
+
+    /* =====================================================================
+       印刷・PDF出力専用スタイル（文字ボケのない鮮明なベクターPDF出力）
+       ===================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0B192C !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #app-shell, #main-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+
+      #report-document-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* モード1: 印刷用 PDF（A4縦） */
+      body.print-mode-a4 .print-page {
+        page-break-after: always;
+        break-after: page;
+        min-height: 272mm;
+        padding: 14mm 16mm !important;
+        box-sizing: border-box;
+        border-radius: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      body.print-mode-a4 .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      body.print-mode-a4 .unit-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 16px !important;
+      }
+      body.print-mode-a4 .kantei-body-text {
+        font-size: 11.5pt !important;
+        line-height: 1.9 !important;
+        color: #0B192C !important;
+      }
+
+      /* モード2: 携帯で見る用 PDF（縦長・特大文字） */
+      body.print-mode-mobile .print-page {
+        page-break-after: always;
+        break-after: page;
+        padding: 10mm 8mm !important;
+        border-radius: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      body.print-mode-mobile .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      body.print-mode-mobile .kantei-body-text {
+        font-size: 16.5pt !important;
+        line-height: 2.05 !important;
+        color: #0B192C !important;
+        font-weight: 500 !important;
+      }
+      body.print-mode-mobile h2, body.print-mode-mobile h3 {
+        font-size: 21pt !important;
+      }
+
+      /* 紺・金の背景グラフィックをPDFにそのまま出力 */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+
+  <!-- 動的 @page サイズ切り替え用 -->
+  <style id="dynamic-print-style">
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 通知トーストコンテナ（alert不使用） -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- 確認ダイアログモーダル（confirm不使用） -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+    <div class="bg-plumeria-cream border-2 border-gold-500 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-xl font-bold text-navy-950 mb-3 font-serif">確認</h3>
+      <p id="confirm-message" class="text-base text-slate-700 leading-relaxed mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 transition">キャンセル</button>
+        <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-bold hover:bg-navy-800 transition">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF出力案内モーダル -->
+  <div id="pdf-guide-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+    <div class="bg-plumeria-cream border-2 border-gold-500 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-file-pdf text-xl"></i>
+        </div>
+        <h3 id="pdf-modal-title" class="text-xl font-bold text-navy-950 font-serif">PDF出力の準備ができました</h3>
+      </div>
+      <p id="pdf-modal-desc" class="text-base text-navy-900 leading-relaxed mb-4"></p>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 mb-6 text-sm text-navy-950 space-y-1.5">
+        <p class="font-bold"><i class="fa-solid fa-circle-info text-gold-600 mr-1.5"></i>美しくPDF保存する手順：</p>
+        <p>1. ボタンを押して開く画面で、送信先（プリンタ）に<strong>「PDFに保存」</strong>を選びます。</p>
+        <p>2. 詳細設定の<strong>「背景のグラフィック」にチェック</strong>を入れると、紺×金×プルメリアの表紙がそのまま出力されます。</p>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button onclick="closePdfModal()" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-100 transition">閉じる</button>
+        <button id="execute-print-btn" class="gold-btn px-6 py-3 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-print"></i>
+          <span>PDF保存画面を開く</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- アプリケーションシェル -->
+  <div id="app-shell" class="flex-1 flex flex-col">
+
+    <!-- ヘッダーナビゲーション -->
+    <header class="no-print bg-navy-900 border-b border-gold-500/40 sticky top-0 z-40 shadow-lg">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- ブランドロゴ＆プルメリアSVG -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('create')">
+          <div class="w-11 h-11 rounded-full bg-navy-950 border border-gold-500/70 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="plumeriaHeaderGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F59E0B"/>
+                  <stop offset="38%" stop-color="#FDE047"/>
+                  <stop offset="75%" stop-color="#FFFBEB"/>
+                  <stop offset="100%" stop-color="#FFFFFF"/>
+                </radialGradient>
+              </defs>
+              <g transform="translate(50,50)">
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="url(#plumeriaHeaderGrad)" transform="rotate(0)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="url(#plumeriaHeaderGrad)" transform="rotate(72)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="url(#plumeriaHeaderGrad)" transform="rotate(144)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="url(#plumeriaHeaderGrad)" transform="rotate(216)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="url(#plumeriaHeaderGrad)" transform="rotate(288)"/>
+                <circle cx="0" cy="0" r="5" fill="#F59E0B" opacity="0.65"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold font-serif gold-gradient-text tracking-wider">強み鑑定書 作成スタジオ</h1>
+            <p class="text-xs text-gold-300/85">命式スクショ正本・完全ローカル保存対応</p>
+          </div>
+        </div>
+
+        <!-- ナビゲーションボタン -->
+        <nav class="flex items-center gap-2">
+          <button id="nav-create-btn" onclick="switchTab('create')" class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-gold-500 text-navy-950 shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-pen-nib"></i>
+            <span>新規作成</span>
+          </button>
+          <button id="nav-history-btn" onclick="switchTab('history')" class="px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 transition flex items-center gap-2">
+            <i class="fa-solid fa-book-open"></i>
+            <span>履歴一覧</span>
+            <span id="history-count-badge" class="bg-gold-500 text-navy-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main id="main-container" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+      <!-- =========================================================
+           画面1: 新規鑑定書作成フォーム
+           ========================================================= -->
+      <section id="view-create" class="space-y-6">
+
+        <!-- プライバシー保護＆命式スクショ正本ルールの案内 -->
+        <div class="bg-navy-900 border border-gold-500/50 rounded-2xl p-5 text-white shadow-xl relative overflow-hidden">
+          <svg class="w-28 h-28 absolute -right-5 -bottom-5 opacity-15 pointer-events-none" viewBox="0 0 100 100">
+            <g transform="translate(50,50)">
+              <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFF9E6" transform="rotate(0)"/>
+              <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFF9E6" transform="rotate(72)"/>
+              <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFF9E6" transform="rotate(144)"/>
+              <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFF9E6" transform="rotate(216)"/>
+              <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFF9E6" transform="rotate(288)"/>
+            </g>
+          </svg>
+          <div class="space-y-1.5 relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-950 border border-gold-400/40 text-gold-300 text-xs font-bold">
+              <i class="fa-solid fa-lock"></i>
+              <span>完全ローカル保管・他者と共有されません</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+              添付された<strong>命式のスクリーンショットを正本</strong>として読み解きます（生年月日からのズレやすい再計算は行いません）。入力内容やスクショ・作成した鑑定書はお使いの端末のブラウザ内だけに保存されます。
+            </p>
+          </div>
+        </div>
+
+        <!-- Gemini APIキー設定（Gemini Canvas以外で開く場合に必要） -->
+        <div class="bg-navy-900 border border-gold-500/50 rounded-2xl p-5 text-white shadow-xl space-y-3">
+          <div class="flex items-center gap-2 text-gold-300 font-bold text-sm sm:text-base">
+            <i class="fa-solid fa-key"></i>
+            <span>Gemini APIキー（この端末のブラウザ内にだけ保存されます）</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="api-key-input" type="password" autocomplete="off"
+              placeholder="AIza... から始まるAPIキーを入力"
+              class="flex-1 rounded-xl border-2 border-gold-500/50 focus:border-gold-400 p-3 text-base text-navy-950 bg-plumeria-cream">
+            <button type="button" onclick="saveApiKey()" class="gold-btn px-5 py-3 rounded-xl text-sm sm:text-base">保存する</button>
+            <button type="button" onclick="clearApiKey()" class="px-5 py-3 rounded-xl border border-gold-500/50 text-gold-300 text-sm sm:text-base font-bold hover:bg-navy-800 transition">消去</button>
+          </div>
+          <p id="api-key-status" class="text-xs sm:text-sm text-slate-300"></p>
+        </div>
+
+        <!-- ステップ1: 5つの鑑定ジャンル選択 -->
+        <div class="bg-plumeria-cream rounded-2xl p-6 sm:p-8 gold-border-card">
+          <div class="flex items-center gap-3 mb-5">
+            <span class="w-8 h-8 rounded-full bg-navy-900 text-gold-400 font-bold flex items-center justify-center text-sm shrink-0">1</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-navy-950 font-serif">鑑定ジャンルを選んでください（全5種）</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="genre-selector">
+            <!-- 1. 仕事 -->
+            <button type="button" data-genre="work" onclick="selectGenre('work')" class="genre-card text-left p-4 rounded-xl border-2 border-gold-500 bg-navy-900 text-white shadow-md transition flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-briefcase text-lg"></i>
+              </div>
+              <div>
+                <div class="font-bold text-lg text-gold-300">1. 仕事</div>
+                <div class="text-xs sm:text-sm text-slate-200 mt-0.5">お一人分の命式から、働き方・適職・強みの活かし方を紐解きます</div>
+              </div>
+            </button>
+
+            <!-- 2. 個性 -->
+            <button type="button" data-genre="individuality" onclick="selectGenre('individuality')" class="genre-card text-left p-4 rounded-xl border-2 border-slate-200 bg-white text-navy-950 hover:border-gold-400 transition flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+              </div>
+              <div>
+                <div class="font-bold text-lg">2. 個性</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5">お一人分（お子様・ご自身）の生まれ持った資質や輝く環境を読み解きます</div>
+              </div>
+            </button>
+
+            <!-- 3. 親と子が両方気持ちよく関われる関わり方 -->
+            <button type="button" data-genre="parent_child" onclick="selectGenre('parent_child')" class="genre-card text-left p-4 rounded-xl border-2 border-slate-200 bg-white text-navy-950 hover:border-gold-400 transition flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-hands-holding-child text-lg"></i>
+              </div>
+              <div>
+                <div class="font-bold text-lg leading-snug">3. 親子の気持ちよい関わり方</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5">「親」と「子」お二人分の命式から、お互い心地よく過ごせるコツを探ります</div>
+              </div>
+            </button>
+
+            <!-- 4. パートナーシップ -->
+            <button type="button" data-genre="partnership" onclick="selectGenre('partnership')" class="genre-card text-left p-4 rounded-xl border-2 border-slate-200 bg-white text-navy-950 hover:border-gold-400 transition flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-heart text-lg"></i>
+              </div>
+              <div>
+                <div class="font-bold text-lg">4. パートナーシップ</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5">「お一人目」と「お二人目」の命式から、夫婦やパートナーの調和を読み解きます</div>
+              </div>
+            </button>
+
+            <!-- 5. 育成 -->
+            <button type="button" data-genre="mentoring" onclick="selectGenre('mentoring')" class="genre-card sm:col-span-2 text-left p-4 rounded-xl border-2 border-slate-200 bg-white text-navy-950 hover:border-gold-400 transition flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-seedling text-lg"></i>
+              </div>
+              <div>
+                <div class="font-bold text-lg">5. 育成</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5">「育てる側」と「育つ側」お二人分の命式（または育てる対象お一人分）から、相手の良さを伸ばす関わり方を紐解きます</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 「育成」選択時のみ表示される人数モード切り替え -->
+          <div id="mentoring-mode-box" class="hidden mt-4 pt-4 border-t border-gold-500/30 flex flex-wrap items-center justify-between gap-3 bg-plumeria-petal/80 p-4 rounded-xl">
+            <div class="text-sm font-bold text-navy-950">
+              <i class="fa-solid fa-users text-gold-600 mr-1.5"></i>「育成」の鑑定対象人数を選択：
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="mentoring-2p-btn" onclick="setMentoringMode('two')" class="px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-gold-300 shadow">
+                2人分（育てる側 ＆ 育つ側）
+              </button>
+              <button type="button" id="mentoring-1p-btn" onclick="setMentoringMode('one')" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-navy-900 border border-slate-300">
+                1人分（育てる相手の資質のみ）
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ステップ2: お名前・生年月日・命式スクリーンショット添付 -->
+        <div class="bg-plumeria-cream rounded-2xl p-6 sm:p-8 gold-border-card space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-navy-900 text-gold-400 font-bold flex items-center justify-center text-sm shrink-0">2</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-navy-950 font-serif">お名前・生年月日と命式スクショの添付</h2>
+            </div>
+            <span class="text-xs font-bold text-navy-900 bg-gold-300/70 px-3 py-1 rounded-full">複数枚添付OK（命式図・大運・人体図・九星など）</span>
+          </div>
+
+          <!-- 動的レンダリングされる人物入力枠コンテナ -->
+          <div id="subjects-form-container" class="space-y-6"></div>
+        </div>
+
+        <!-- ステップ3: 個別注文欄（特に気になること・鑑定してほしいこと） -->
+        <div class="bg-plumeria-cream rounded-2xl p-6 sm:p-8 gold-border-card space-y-4">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-navy-900 text-gold-400 font-bold flex items-center justify-center text-sm shrink-0">3</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-navy-950 font-serif">特に気になること・特に鑑定してほしいこと（個別注文欄）</h2>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+            現在の状況、迷っていること、特に重点的に読み解いてほしいテーマなどを自由にお書きください。鑑定書全体に反映いたします。
+          </p>
+          <textarea id="custom-request-input" rows="4"
+            class="w-full rounded-xl border-2 border-slate-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-400/30 p-4 text-base sm:text-lg text-navy-950 bg-white leading-relaxed transition"
+            placeholder="例：今の職場で自分の強みをどう活かせばよいか、また新しい役割に挑戦するならどんな心構えで進むと心地よいかを知りたいです。"></textarea>
+        </div>
+
+        <!-- 鑑定書作成ボタン -->
+        <div class="pt-2 pb-10">
+          <button id="generate-btn" type="button" onclick="generateKanteiReport()"
+            class="w-full gold-btn py-4 sm:py-5 px-6 rounded-2xl text-lg sm:text-xl font-serif tracking-wider flex items-center justify-center gap-3">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>命式スクショから強み鑑定書を作成する</span>
+          </button>
+          <p class="text-center text-xs sm:text-sm text-gold-300/85 mt-3">
+            ※ 作成には30秒〜1分ほどかかる場合があります。画面を閉じずにお待ちください。
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ローディング画面（鑑定書生成中）
+           ========================================================= -->
+      <section id="view-loading" class="hidden py-16">
+        <div class="bg-navy-900 border-2 border-gold-500 rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto shadow-2xl space-y-6">
+          <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-4 border-gold-500/30 border-t-gold-400 animate-spin"></div>
+            <svg class="w-14 h-14 animate-pulse" viewBox="0 0 100 100">
+              <g transform="translate(50,50)">
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FDE047" transform="rotate(0)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFFBEB" transform="rotate(72)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FDE047" transform="rotate(144)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FFFBEB" transform="rotate(216)"/>
+                <path d="M0,0 C-14,-15 -14,-38 0,-44 C14,-38 14,-15 0,0 Z" fill="#FDE047" transform="rotate(288)"/>
+              </g>
+            </svg>
+          </div>
+          <h2 id="loading-title" class="text-2xl font-bold font-serif gold-gradient-text">命式を読み解き、鑑定書を綴っています...</h2>
+          <p id="loading-subtitle" class="text-base text-slate-200 leading-relaxed">
+            添付された命式のスクリーンショットを正本として確認し、重なり合う資質を一つの「核」として丁寧な言葉に整えています。
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           画面2: 鑑定書ビューア＆PDF出力＆追加鑑定
+           ========================================================= -->
+      <section id="view-report" class="hidden space-y-6 pb-16">
+
+        <!-- 上部アクションバー（印刷時は非表示） -->
+        <div class="no-print bg-navy-900 border border-gold-500/50 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="switchTab('history')" class="px-4 py-2.5 rounded-xl bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 text-sm sm:text-base font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>履歴一覧へ戻る</span>
+            </button>
+            <span class="text-xs sm:text-sm text-gold-300/90 font-medium">
+              <i class="fa-solid fa-check-circle text-emerald-400 mr-1"></i>この端末の履歴に自動保存済み
+            </span>
+          </div>
+
+          <!-- 2種類のPDF出力ボタン -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button onclick="preparePdfExport('mobile')" class="gold-btn py-3.5 px-5 rounded-xl text-base flex items-center justify-center gap-2.5 shadow-lg">
+              <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+              <div class="text-left">
+                <div class="font-extrabold leading-tight">携帯で見る用 PDF</div>
+                <div class="text-xs font-normal opacity-90">縦長で文字が大きくスマホで読みやすいPDF</div>
+              </div>
+            </button>
+
+            <button onclick="preparePdfExport('a4')" class="bg-white hover:bg-plumeria-petal text-navy-950 border-2 border-gold-500 py-3.5 px-5 rounded-xl text-base font-bold flex items-center justify-center gap-2.5 shadow-lg transition">
+              <i class="fa-solid fa-file-lines text-lg text-gold-600"></i>
+              <div class="text-left">
+                <div class="font-extrabold leading-tight">印刷用 PDF（A4）</div>
+                <div class="text-xs font-normal text-slate-600">A4縦サイズ・美しい改ページレイアウト</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 鑑定書本体ドキュメント（PDF出力対象：表紙・大切なお約束・本編・追加鑑定すべてを含む） -->
+        <div id="report-document-wrapper" class="space-y-8">
+          <!-- JSによってレンダリングされます -->
+        </div>
+
+        <!-- 追加鑑定フォーム（開き直した鑑定書に一貫性チェック付きで追記） -->
+        <div class="no-print bg-navy-900 border-2 border-gold-500 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5 mt-8">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-full bg-gold-500/20 border border-gold-400 text-gold-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-plus text-lg"></i>
+            </div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-bold font-serif gold-gradient-text">追加で鑑定してほしいことを足す</h3>
+              <p class="text-sm sm:text-base text-slate-200 mt-1 leading-relaxed">
+                先に出した鑑定の「核」「強み」「時期の流れ」と矛盾しないか<strong>一貫性と相互性を必ずチェック</strong>した上で、元の命式スクショをもとに追加の読み解きを鑑定書の末尾に追記します。
+              </p>
+            </div>
+          </div>
+
+          <textarea id="addon-request-input" rows="3"
+            class="w-full rounded-xl border-2 border-gold-500/50 focus:border-gold-400 p-4 text-base sm:text-lg text-navy-950 bg-plumeria-cream leading-relaxed"
+            placeholder="例：来年から新しい役割を任されそうなのですが、無理なく進めるための心がけを追加で教えてください。"></textarea>
+
+          <button id="addon-submit-btn" type="button" onclick="appendAdditionalKantei()"
+            class="w-full sm:w-auto gold-btn py-3.5 px-8 rounded-xl text-base sm:text-lg flex items-center justify-center gap-2.5">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>一貫性を確認して追加鑑定を追記する</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- =========================================================
+           画面3: 履歴一覧＆データバックアップ
+           ========================================================= -->
+      <section id="view-history" class="hidden space-y-6 pb-16">
+        <div class="bg-plumeria-cream rounded-2xl p-6 sm:p-8 gold-border-card space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gold-500/30 pb-4">
+            <div>
+              <h2 class="text-2xl font-bold text-navy-950 font-serif">保存された強み鑑定書の履歴</h2>
+              <p class="text-sm text-slate-600 mt-1">すべてのデータはこのブラウザ内だけに安全に保管されています。いつでも開き直して追加鑑定やPDF出力ができます。</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportAllHistoryJson()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-300 text-sm font-bold hover:bg-navy-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i>
+                <span>バックアップ保存</span>
+              </button>
+              <label class="px-4 py-2 rounded-xl border border-navy-900 text-navy-900 text-sm font-bold hover:bg-navy-900/5 transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-upload"></i>
+                <span>復元する</span>
+                <input type="file" accept=".json" class="hidden" onchange="importHistoryJson(event)">
+              </label>
+            </div>
+          </div>
+
+          <div id="history-list-container" class="space-y-4">
+            <!-- JSで履歴カードをレンダリング -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="no-print bg-navy-950 border-t border-gold-500/20 py-6 px-4 text-center text-xs sm:text-sm text-slate-400">
+      <p>強み鑑定書 作成スタジオ — 命式スクリーンショット正本方式・完全ローカル保存</p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 定数・設定・状態管理
+    // =========================================================================
+    // Gemini Canvas上では空文字のままランタイムが自動注入。
+    // それ以外（GitHub Pages・ローカル等）では画面で入力したキーを端末内に保存して使用。
+    const apiKey = "";
+    const API_KEY_STORAGE = 'kantei_studio_gemini_api_key';
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    function getApiKey() {
+      return localStorage.getItem(API_KEY_STORAGE) || apiKey;
+    }
+
+    function refreshApiKeyStatus() {
+      const el = document.getElementById('api-key-status');
+      if (!el) return;
+      el.textContent = localStorage.getItem(API_KEY_STORAGE)
+        ? '✓ APIキーはこの端末に保存済みです。'
+        : '未設定です（Gemini Canvas上で開いている場合は入力不要です）。';
+    }
+
+    function saveApiKey() {
+      const v = document.getElementById('api-key-input').value.trim();
+      if (!v) {
+        showToast('APIキーを入力してください。', 'error');
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, v);
+      document.getElementById('api-key-input').value = '';
+      refreshApiKeyStatus();
+      showToast('APIキーをこの端末に保存しました。', 'success');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      refreshApiKeyStatus();
+      showToast('保存されていたAPIキーを消去しました。', 'info');
+    }
+
+    const GENRE_CONFIG = {
+      work: {
+        id: 'work',
+        label: '仕事',
+        fullTitle: 'お仕事と資質の強み鑑定書',
+        subjects: [
+          { key: 'person1', roleLabel: 'ご本人様', namePlaceholder: '例：さおり（呼び名で可）', dobPlaceholder: '例：1985年4月12日' }
+        ]
+      },
+      individuality: {
+        id: 'individuality',
+        label: '個性',
+        fullTitle: '生まれ持った個性と強み鑑定書',
+        subjects: [
+          { key: 'person1', roleLabel: 'ご本人様（お子様）', namePlaceholder: '例：ゆうと（呼び名で可）', dobPlaceholder: '例：2018年9月3日' }
+        ]
+      },
+      parent_child: {
+        id: 'parent_child',
+        label: '親子の関わり方',
+        fullTitle: '親と子が両方気持ちよく関われる関わり方 鑑定書',
+        subjects: [
+          { key: 'parent', roleLabel: '親', namePlaceholder: '例：お母さん / みほ', dobPlaceholder: '例：1984年7月20日' },
+          { key: 'child', roleLabel: '子', namePlaceholder: '例：ひなた', dobPlaceholder: '例：2016年11月15日' }
+        ]
+      },
+      partnership: {
+        id: 'partnership',
+        label: 'パートナーシップ',
+        fullTitle: 'お二人のパートナーシップ強み鑑定書',
+        subjects: [
+          { key: 'person1', roleLabel: 'お一人目', namePlaceholder: '例：けんじ', dobPlaceholder: '例：1982年2月10日' },
+          { key: 'person2', roleLabel: 'お二人目', namePlaceholder: '例：あや', dobPlaceholder: '例：1984年8月28日' }
+        ]
+      },
+      mentoring: {
+        id: 'mentoring',
+        label: '育成',
+        fullTitle: 'それぞれの良さを伸ばす育成 強み鑑定書',
+        subjectsTwo: [
+          { key: 'mentor', roleLabel: '育てる側（指導者・先輩）', namePlaceholder: '例：たかし', dobPlaceholder: '例：1980年5月14日' },
+          { key: 'mentee', roleLabel: '育つ側（部下・後輩・生徒）', namePlaceholder: '例：はるか', dobPlaceholder: '例：1999年10月22日' }
+        ],
+        subjectsOne: [
+          { key: 'mentee', roleLabel: '育てる対象の方', namePlaceholder: '例：はるか（呼び名で可）', dobPlaceholder: '例：1999年10月22日' }
+        ]
+      }
+    };
+
+    // 2ページ目「読む前に、大切なお約束」の厳格な8項目（一字一句そのまま掲載）
+    const PROMISE_ITEMS = [
+      "これは占いの視点から読み解いたアドバイスで、未来や結果をお約束するものではありません",
+      "書かれていることは参考で、あなたのすべてを決めるものではありません",
+      "良い・悪いの判定ではありません",
+      "選ぶ・決める・動くのは、いつでもあなた自身です。大切な判断を鑑定書だけに委ねないでください",
+      "体や心の不調、進路やお金など大切なことは、信頼できる大人や専門家にも相談してください",
+      "書かれていないことを「できない」という意味に受け取らないでください",
+      "鑑定書の内容をもとに行動された結果について、作成者は責任を負いかねます（故意または重大な過失がある場合は法律の定めに従います）",
+      "鑑定書は著作権で守られています。無断の転載・複製・転用・第三者への提供や販売はご遠慮ください"
+    ];
+
+    // アプリケーション状態
+    let state = {
+      selectedGenre: 'work',
+      mentoringMode: 'two', // 'two' or 'one'
+      formData: {
+        person1: { name: '', dob: '', images: [] },
+        person2: { name: '', dob: '', images: [] },
+        parent: { name: '', dob: '', images: [] },
+        child: { name: '', dob: '', images: [] },
+        mentor: { name: '', dob: '', images: [] },
+        mentee: { name: '', dob: '', images: [] }
+      },
+      currentReportId: null
+    };
+
+    function getActiveSubjects(genreId) {
+      const cfg = GENRE_CONFIG[genreId];
+      if (genreId === 'mentoring') {
+        return state.mentoringMode === 'two' ? cfg.subjectsTwo : cfg.subjectsOne;
+      }
+      return cfg.subjects;
+    }
+
+    // =========================================================================
+    // IndexedDB による大容量ローカルストレージ管理（完全ローカル保存）
+    // =========================================================================
+    const DB_NAME = 'StrengthKanteiStudioV2DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'reports';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveReportToDB(report) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(report);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllReportsFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          list.sort((a, b) => b.createdAt - a.createdAt);
+          resolve(list);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getReportByIdFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteReportFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // UIヘルパー（トースト通知・カスタム確認モーダル）
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-navy-900 border-gold-500 text-white',
+        success: 'bg-emerald-950 border-emerald-400 text-emerald-50',
+        error: 'bg-rose-950 border-rose-400 text-rose-50'
+      };
+      const icons = {
+        info: 'fa-circle-info text-gold-400',
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-triangle-exclamation text-rose-400'
+      };
+      toast.className = `pointer-events-auto border-2 ${colors[type]} rounded-xl p-4 shadow-2xl flex items-start gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type]} mt-1 text-lg shrink-0"></i>
+        <div class="text-sm sm:text-base font-medium leading-snug">${escapeHtml(message)}</div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    function showConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          resolve(result);
+        };
+
+        document.getElementById('confirm-ok-btn').onclick = () => cleanup(true);
+        document.getElementById('confirm-cancel-btn').onclick = () => cleanup(false);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatMultilineText(text) {
+      if (!text) return '';
+      return escapeHtml(text).replace(/\n/g, '<br>');
+    }
+
+    // =========================================================================
+    // タブ切り替え・ジャンル選択・入力フォーム描画
+    // =========================================================================
+    async function switchTab(tabName) {
+      const views = ['view-create', 'view-loading', 'view-report', 'view-history'];
+      views.forEach(v => document.getElementById(v).classList.add('hidden'));
+
+      const navCreate = document.getElementById('nav-create-btn');
+      const navHistory = document.getElementById('nav-history-btn');
+
+      if (tabName === 'create') {
+        document.getElementById('view-create').classList.remove('hidden');
+        navCreate.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-gold-500 text-navy-950 shadow transition flex items-center gap-2";
+        navHistory.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 transition flex items-center gap-2";
+      } else if (tabName === 'history') {
+        document.getElementById('view-history').classList.remove('hidden');
+        navHistory.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-gold-500 text-navy-950 shadow transition flex items-center gap-2";
+        navCreate.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 transition flex items-center gap-2";
+        await renderHistoryList();
+      } else if (tabName === 'report') {
+        document.getElementById('view-report').classList.remove('hidden');
+        navCreate.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 transition flex items-center gap-2";
+        navHistory.className = "px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold bg-navy-800 text-gold-300 border border-gold-500/40 hover:bg-navy-700 transition flex items-center gap-2";
+      } else if (tabName === 'loading') {
+        document.getElementById('view-loading').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectGenre(genreId) {
+      state.selectedGenre = genreId;
+      document.querySelectorAll('.genre-card').forEach(card => {
+        const isSelected = card.dataset.genre === genreId;
+        const baseSpan = card.dataset.genre === 'mentoring' ? 'sm:col-span-2 ' : '';
+        if (isSelected) {
+          card.className = `${baseSpan}genre-card text-left p-4 rounded-xl border-2 border-gold-500 bg-navy-900 text-white shadow-md transition flex items-start gap-3.5`;
+          card.querySelector('div:first-child').className = "w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 flex items-center justify-center shrink-0 mt-0.5";
+          card.querySelector('div:last-child div:first-child').className = "font-bold text-lg text-gold-300";
+          card.querySelector('div:last-child div:last-child').className = "text-xs sm:text-sm text-slate-200 mt-0.5";
+        } else {
+          card.className = `${baseSpan}genre-card text-left p-4 rounded-xl border-2 border-slate-200 bg-white text-navy-950 hover:border-gold-400 transition flex items-start gap-3.5`;
+          card.querySelector('div:first-child').className = "w-11 h-11 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0 mt-0.5";
+          card.querySelector('div:last-child div:first-child').className = "font-bold text-lg";
+          card.querySelector('div:last-child div:last-child').className = "text-xs sm:text-sm text-slate-600 mt-0.5";
+        }
+      });
+
+      const mentoringBox = document.getElementById('mentoring-mode-box');
+      if (genreId === 'mentoring') {
+        mentoringBox.classList.remove('hidden');
+      } else {
+        mentoringBox.classList.add('hidden');
+      }
+
+      renderSubjectsForm();
+    }
+
+    function setMentoringMode(mode) {
+      state.mentoringMode = mode;
+      const btn2 = document.getElementById('mentoring-2p-btn');
+      const btn1 = document.getElementById('mentoring-1p-btn');
+      if (mode === 'two') {
+        btn2.className = "px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-gold-300 shadow";
+        btn1.className = "px-4 py-2 rounded-lg text-sm font-bold bg-white text-navy-900 border border-slate-300";
+      } else {
+        btn1.className = "px-4 py-2 rounded-lg text-sm font-bold bg-navy-900 text-gold-300 shadow";
+        btn2.className = "px-4 py-2 rounded-lg text-sm font-bold bg-white text-navy-900 border border-slate-300";
+      }
+      renderSubjectsForm();
+    }
+
+    function renderSubjectsForm() {
+      const container = document.getElementById('subjects-form-container');
+      const subjects = getActiveSubjects(state.selectedGenre);
+      container.innerHTML = '';
+
+      subjects.forEach((subj) => {
+        const data = state.formData[subj.key];
+        const block = document.createElement('div');
+        block.className = "bg-white border-2 border-gold-500/45 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5";
+
+        block.innerHTML = `
+          <div class="flex items-center gap-2.5 border-b border-slate-200 pb-3">
+            <span class="px-3.5 py-1 rounded-lg bg-navy-900 text-gold-300 font-bold text-sm sm:text-base">
+              ${escapeHtml(subj.roleLabel)}の欄
+            </span>
+            <span class="text-xs sm:text-sm text-slate-500">お名前と命式スクショをご入力ください</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm sm:text-base font-bold text-navy-950 mb-1.5">
+                お名前（呼び名で可） <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" value="${escapeHtml(data.name)}"
+                oninput="updateSubjectField('${subj.key}', 'name', this.value)"
+                placeholder="${escapeHtml(subj.namePlaceholder)}"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-gold-500 p-3.5 text-base sm:text-lg text-navy-950 font-medium">
+            </div>
+            <div>
+              <label class="block text-sm sm:text-base font-bold text-navy-950 mb-1.5">
+                生年月日 <span class="text-xs font-normal text-slate-500">（表紙記載用・計算には使いません）</span>
+              </label>
+              <input type="text" value="${escapeHtml(data.dob)}"
+                oninput="updateSubjectField('${subj.key}', 'dob', this.value)"
+                placeholder="${escapeHtml(subj.dobPlaceholder)}"
+                class="w-full rounded-xl border-2 border-slate-300 focus:border-gold-500 p-3.5 text-base sm:text-lg text-navy-950 font-medium">
+            </div>
+          </div>
+
+          <!-- スクリーンショット複数枚ドロップ＆選択エリア -->
+          <div>
+            <label class="block text-sm sm:text-base font-bold text-navy-950 mb-2">
+              命式のスクリーンショット（複数枚添付可） <span class="text-rose-600">*</span>
+            </label>
+            <div
+              ondragover="event.preventDefault(); this.classList.add('border-gold-500', 'bg-amber-50/70');"
+              ondragleave="this.classList.remove('border-gold-500', 'bg-amber-50/70');"
+              ondrop="handleImageDrop(event, '${subj.key}'); this.classList.remove('border-gold-500', 'bg-amber-50/70');"
+              onclick="document.getElementById('file-input-${subj.key}').click()"
+              class="border-2 border-dashed border-navy-700/40 hover:border-gold-500 bg-plumeria-petal/50 rounded-2xl p-6 text-center cursor-pointer transition">
+              <input id="file-input-${subj.key}" type="file" accept="image/*" multiple class="hidden"
+                onclick="event.stopPropagation()"
+                onchange="handleImageSelect(event, '${subj.key}')">
+              <div class="w-12 h-12 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center mx-auto mb-2.5 shadow">
+                <i class="fa-solid fa-images text-xl"></i>
+              </div>
+              <p class="text-base sm:text-lg font-bold text-navy-950">タップして命式スクショを選択（複数枚OK）</p>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">命式図・大運・人体図・九星の詳細など、何枚でも追加できます（ドラッグ＆ドロップ対応）</p>
+            </div>
+
+            <!-- サムネイル一覧 -->
+            <div id="thumbs-${subj.key}" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4"></div>
+          </div>
+        `;
+
+        container.appendChild(block);
+        renderSubjectThumbnails(subj.key);
+      });
+    }
+
+    function updateSubjectField(subjectKey, field, value) {
+      state.formData[subjectKey][field] = value;
+    }
+
+    // 画像リサイズ＆最適化（文字の鮮明さを保ちつつIndexedDBとAPI通信を高速・安定化）
+    function processImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_DIM = 1600;
+            let width = img.width;
+            let height = img.height;
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            // 透過PNGのスクショがJPEG変換で黒くならないよう白背景を敷く
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const base64Data = dataUrl.split(',')[1];
+            resolve({
+              id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              mimeType: 'image/jpeg',
+              dataUrl: dataUrl,
+              base64Data: base64Data
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addImagesToSubject(subjectKey, fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      let added = 0;
+      for (const file of files) {
+        try {
+          const processed = await processImageFile(file);
+          state.formData[subjectKey].images.push(processed);
+          added++;
+        } catch (err) {
+          showToast(`画像「${file.name}」の読み込みに失敗しました`, 'error');
+        }
+      }
+      renderSubjectThumbnails(subjectKey);
+      if (added > 0) showToast(`${added}枚の命式スクショを追加しました`, 'success');
+    }
+
+    function handleImageSelect(event, subjectKey) {
+      addImagesToSubject(subjectKey, event.target.files);
+      event.target.value = '';
+    }
+
+    function handleImageDrop(event, subjectKey) {
+      event.preventDefault();
+      addImagesToSubject(subjectKey, event.dataTransfer.files);
+    }
+
+    function removeSubjectImage(subjectKey, imageId) {
+      state.formData[subjectKey].images = state.formData[subjectKey].images.filter(img => img.id !== imageId);
+      renderSubjectThumbnails(subjectKey);
+    }
+
+    function renderSubjectThumbnails(subjectKey) {
+      const container = document.getElementById(`thumbs-${subjectKey}`);
+      if (!container) return;
+      const images = state.formData[subjectKey].images;
+      container.innerHTML = '';
+
+      images.forEach((img, idx) => {
+        const item = document.createElement('div');
+        item.className = "relative group rounded-xl overflow-hidden border-2 border-gold-500/60 bg-navy-950 aspect-[3/4] shadow";
+        item.innerHTML = `
+          <img src="${img.dataUrl}" alt="命式スクショ ${idx + 1}" class="w-full h-full object-cover">
+          <div class="absolute top-1.5 left-1.5 bg-navy-900/90 text-gold-300 text-xs font-bold px-2 py-0.5 rounded-md">
+            ${idx + 1}枚目
+          </div>
+          <button type="button" onclick="event.stopPropagation(); removeSubjectImage('${subjectKey}', '${img.id}')"
+            title="削除"
+            class="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // Gemini API 呼び出し（指数バックオフ付き・JSON構造化出力）
+    // =========================================================================
+    async function callGeminiWithRetry(payload, maxRetries = 4) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(getApiKey())}`;
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            const errText = await response.text();
+            const err = new Error(`APIエラー (${response.status}): ${errText}`);
+            err.status = response.status;
+            // 認証・リクエスト不正などはリトライしても直らないので即座に失敗させる
+            if (response.status < 500 && response.status !== 429) {
+              err.fatal = true;
+            }
+            throw err;
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error("AIからの応答が空でした。");
+          }
+          return JSON.parse(text);
+        } catch (err) {
+          if (!err.fatal && attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    function describeApiError(err) {
+      if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+        return 'APIキーが未設定か正しくない可能性があります。画面上部の「Gemini APIキー」欄をご確認ください。';
+      }
+      return null;
+    }
+
+    // 厳格な鑑定システムプロンプト
+    const SYSTEM_INSTRUCTION = `あなたは、人の生まれ持った本質や資質を温かく紐解き、人生に寄り添う「強み鑑定書」の執筆家です。
+以下の絶対ルールを100%厳守して鑑定書を作成してください。
+
+【ルール1：命式スクショ正本主義（再計算の厳禁）】
+- 添付されたスクリーンショット画像に写っている命式情報（干支、星、数値、盤面、グラフ、大運・年運など）のみを「絶対の正本」として読み取ってください。
+- テキストで入力された生年月日から、あなた自身で命式を独自計算・推測することは絶対に禁止です。必ず画像に書かれている要素だけをベースに読み解いてください。
+
+【ルール2：占術の統合と専門用語の完全排除】
+- 画像には複数の占術（九星気学・四柱推命・算命学など）の要素が含まれている場合があります。占術ごとにバラバラに解説せず、複数の視点が重なり合う本質を一つの「核」として統合して表現してください。
+- 占術の専門用語（例：日干、通変星、比肩、偏官、正財、印綬、食神、傷官、劫財、偏財、正官、偏印、天中殺、空亡、大運、流年、年運、月運、九紫火星、一白水星、二黒土星、三碧木星、四緑木星、五黄土星、六白金星、七赤金星、八白土星、本命星、月命星、傾斜、十二運、長生、帝旺、墓、絶、胎、養、沐浴、冠帯、建禄、衰、病、死、木火土金水、陰陽、五行、甲乙丙丁戊己庚辛壬癸、子丑寅卯辰巳午未申酉戌亥、四柱推命、算命学、九星気学、星、命式…など、あらゆる占い用語・占術名・専門漢字）は【一文字も】本文に出さないでください。
+- 何の占術を使ったか本文から一切分からない、日常的で美しい日本語の言葉に完全に翻訳してください。
+
+【ルール3：表現トーンの厳守（言い切らない・煽らない・安心感）】
+- 断定・保証・約束・煽りはすべて禁止です。「〜な傾向があるようです」「〜という一面をお持ちかもしれません」「〜と受け取ることもできそうです」「〜を意識してみると心地よいかもしれません」のように、柔らかく寄り添う文体にしてください。
+- 不安や恐怖を感じさせる表現（「気をつけないと大変なことになります」「運気が落ちます」「相性が悪いです」「失敗します」など）は絶対に入れないでください。
+- 効果や結果を約束する表現、契約や追加購入を煽る表現は絶対に入れないでください。
+
+【ルール4：老眼でもスマートフォンで読みやすい文章構成】
+- 一文を長くしすぎず、適度に改行（段落分け）を入れて、視覚的にすっと頭に入る温かく丁寧な文章にしてください。`;
+
+    // =========================================================================
+    // 新規鑑定書の生成処理
+    // =========================================================================
+    async function generateKanteiReport() {
+      const config = GENRE_CONFIG[state.selectedGenre];
+      const subjects = getActiveSubjects(state.selectedGenre);
+      const customRequest = document.getElementById('custom-request-input').value.trim();
+
+      // バリデーション
+      for (const subj of subjects) {
+        const d = state.formData[subj.key];
+        if (!d.name.trim()) {
+          showToast(`${subj.roleLabel}のお名前を入力してください。`, 'error');
+          return;
+        }
+        if (d.images.length === 0) {
+          showToast(`${subj.roleLabel}の命式スクリーンショットを1枚以上添付してください。`, 'error');
+          return;
+        }
+      }
+
+      if (!customRequest) {
+        showToast('「特に気になること・特に鑑定してほしいこと」をご入力ください。', 'error');
+        return;
+      }
+
+      // ローディング表示へ
+      document.getElementById('loading-title').textContent = '命式を読み解き、鑑定書を綴っています...';
+      document.getElementById('loading-subtitle').textContent = '添付された命式のスクリーンショットを正本として確認し、重なり合う資質を一つの「核」として丁寧な言葉に整えています。';
+      switchTab('loading');
+
+      try {
+        const parts = [];
+        let introText = `【鑑定ジャンル】${config.label}（${config.fullTitle}）\n`;
+        introText += `※以下の人物ごとに添付する命式スクリーンショット画像を正本として読み解いてください。\n\n`;
+
+        const savedSubjects = [];
+
+        subjects.forEach((subj, sIdx) => {
+          const d = state.formData[subj.key];
+          introText += `■ 対象者${sIdx + 1}（${subj.roleLabel}）：お名前「${d.name.trim()}」 / 生年月日記載「${d.dob.trim() || '記載なし'}」\n`;
+          introText += `（直後に添付する ${d.images.length} 枚の画像がこの方の命式スクショ正本です）\n`;
+
+          savedSubjects.push({
+            key: subj.key,
+            roleLabel: subj.roleLabel,
+            name: d.name.trim(),
+            dob: d.dob.trim(),
+            images: d.images.map(img => ({
+              id: img.id,
+              mimeType: img.mimeType,
+              dataUrl: img.dataUrl,
+              base64Data: img.base64Data
+            }))
+          });
+        });
+
+        parts.push({ text: introText });
+
+        // 各対象者の画像をラベル付きで順番に追加
+        subjects.forEach((subj) => {
+          const d = state.formData[subj.key];
+          parts.push({ text: `--- ここから【${subj.roleLabel}：${d.name.trim()}様】の命式スクリーンショット正本 ---` });
+          d.images.forEach((img, idx) => {
+            parts.push({ text: `[${subj.roleLabel}の命式画像 ${idx + 1}枚目]` });
+            parts.push({
+              inlineData: {
+                mimeType: img.mimeType,
+                data: img.base64Data
+              }
+            });
+          });
+        });
+
+        // ジャンル別の読み解き視点ガイド
+        let genreGuidance = "";
+        if (config.id === 'work') {
+          genreGuidance = "お仕事において自然に発揮される資質、やりがいを感じやすい働き方、周囲との心地よい連携の仕方を中心に読み解いてください。";
+        } else if (config.id === 'individuality') {
+          genreGuidance = "その方が生まれながらに持っているかけがえのない個性、感性の豊かさ、のびのびと自分らしく輝ける環境を中心に読み解いてください。";
+        } else if (config.id === 'parent_child') {
+          genreGuidance = "「親」と「子」それぞれの素敵な資質を踏まえたうえで、親と子が両方無理なく気持ちよく関われる声かけや距離感、安心し合える関わり方を中心に読み解いてください。";
+        } else if (config.id === 'partnership') {
+          genreGuidance = "「お一人目」と「お二人目」それぞれの持ち味を踏まえたうえで、お二人が自然体で支え合い、心地よいパートナーシップを育んでいくヒントを中心に読み解いてください。";
+        } else if (config.id === 'mentoring') {
+          genreGuidance = subjects.length === 2
+            ? "「育てる側」と「育つ側」それぞれの持ち味を踏まえたうえで、お互いの良さが活き、育つ側が安心して力を伸ばしていける関わり方や伝え方を中心に読み解いてください。"
+            : "育てる対象となる方の生まれ持った資質や受け止め方の特徴を踏まえ、その方の良さがのびのびと育つ関わり方や声かけのヒントを中心に読み解いてください。";
+        }
+
+        parts.push({
+          text: `\n【ジャンル別の読み解き視点】\n${genreGuidance}\n\n` +
+                `【お客様からの個別注文（特に気になること・特に鑑定してほしいこと）】\n${customRequest}\n\n` +
+                `上記の命式スクショ（正本）と個別注文を踏まえ、以下の6つの単元をすべて日本語で丁寧に執筆してください。\n` +
+                `1. core（核：複数の視点が重なり合う、根っこにある一番大切な本質）\n` +
+                `2. strengths（強み：自然に発揮できる素晴らしい資質や魅力）\n` +
+                `3. scenes（力が出やすい場面：どんな環境・役割・関わり方だと輝きやすいか）\n` +
+                `4. challengesAndCare（苦手に感じやすいことと整え方：つまずきやすいポイントと、心をほぐす優しい整え方）\n` +
+                `5. flowOfTime（時期の流れ：画像から読み取れる現在の空気感や、これからの穏やかな過ごし方のヒント。※専門用語は使わず季節や波のような自然な表現で）\n` +
+                `6. closing（最後に：個別注文への温かいお返事を含めた、背中をそっと支える結びのメッセージ）`
+        });
+
+        const payload = {
+          contents: [{ role: 'user', parts: parts }],
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                core: { type: "STRING" },
+                strengths: { type: "STRING" },
+                scenes: { type: "STRING" },
+                challengesAndCare: { type: "STRING" },
+                flowOfTime: { type: "STRING" },
+                closing: { type: "STRING" }
+              },
+              required: ["core", "strengths", "scenes", "challengesAndCare", "flowOfTime", "closing"]
+            }
+          }
+        };
+
+        const generatedSections = await callGeminiWithRetry(payload);
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+        const newReport = {
+          id: 'kantei_' + Date.now(),
+          createdAt: Date.now(),
+          createdDateStr: dateStr,
+          genreId: config.id,
+          genreLabel: config.label,
+          fullTitle: config.fullTitle,
+          subjects: savedSubjects,
+          customRequest: customRequest,
+          sections: generatedSections,
+          addons: []
+        };
+
+        await saveReportToDB(newReport);
+        await updateHistoryBadge();
+        state.currentReportId = newReport.id;
+
+        renderReportView(newReport);
+        switchTab('report');
+        showToast('強み鑑定書が完成し、この端末の履歴に保存されました！', 'success');
+
+      } catch (err) {
+        console.error(err);
+        switchTab('create');
+        showToast(describeApiError(err) || '鑑定書の作成中にエラーが発生しました。通信状況をご確認のうえ再度お試しください。', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 一貫性チェック付き 追加鑑定の実行
+    // =========================================================================
+    async function appendAdditionalKantei() {
+      const addonQuestion = document.getElementById('addon-request-input').value.trim();
+      if (!addonQuestion) {
+        showToast('追加で鑑定してほしい内容を入力してください。', 'error');
+        return;
+      }
+
+      const report = await getReportByIdFromDB(state.currentReportId);
+      if (!report) {
+        showToast('元の鑑定書データが見つかりませんでした。', 'error');
+        return;
+      }
+
+      document.getElementById('loading-title').textContent = '一貫性を確認しながら追加鑑定を綴っています...';
+      document.getElementById('loading-subtitle').textContent = '先にお渡しした「核」「強み」「時期の流れ」と矛盾がないか相互性を照合したうえで、新しい読み解きを追記します。';
+      switchTab('loading');
+
+      try {
+        const parts = [];
+        parts.push({
+          text: `【追加鑑定のリクエスト】\n` +
+                `既存の「強み鑑定書」に対して、お客様から追加の質問・鑑定依頼がありました。\n` +
+                `必ず「元の命式スクリーンショット正本」と「既に出力済みの鑑定書の内容」の両方を踏まえ、\n` +
+                `先に出した鑑定の【核】【強み】【力が出やすい場面】【苦手に感じやすいことと整え方】【時期の流れ】と矛盾しないか、一貫性と相互性を厳密にチェックしたうえで回答を作成してください。\n\n`
+        });
+
+        // 元の命式スクショ正本を再添付
+        report.subjects.forEach((subj) => {
+          parts.push({ text: `--- 【${subj.roleLabel}：${subj.name}様】の命式スクリーンショット正本 ---` });
+          subj.images.forEach((img, idx) => {
+            parts.push({ text: `[${subj.roleLabel}の命式画像 ${idx + 1}枚目]` });
+            parts.push({
+              inlineData: {
+                mimeType: img.mimeType,
+                data: img.base64Data
+              }
+            });
+          });
+        });
+
+        // 既に出力済みの鑑定内容
+        let existingText = `\n【既に出力済みの鑑定書本文（この内容と一貫性を保つこと）】\n`;
+        existingText += `■ 核：\n${report.sections.core}\n\n`;
+        existingText += `■ 強み：\n${report.sections.strengths}\n\n`;
+        existingText += `■ 力が出やすい場面：\n${report.sections.scenes}\n\n`;
+        existingText += `■ 苦手に感じやすいことと整え方：\n${report.sections.challengesAndCare}\n\n`;
+        existingText += `■ 時期の流れ：\n${report.sections.flowOfTime}\n\n`;
+        existingText += `■ 最後に：\n${report.sections.closing}\n\n`;
+
+        if (report.addons && report.addons.length > 0) {
+          existingText += `【これまでの追加鑑定履歴】\n`;
+          report.addons.forEach((a, i) => {
+            existingText += `追加${i + 1}（テーマ：${a.question}）：${a.answer}\n\n`;
+          });
+        }
+
+        existingText += `【今回の追加鑑定リクエスト】\n${addonQuestion}\n\n` +
+                        `出力では、まず先に出した「核・強み・時期の流れ」との一貫性・相互性の確認結果（consistencyNote：例「これまでの鑑定でお伝えした〇〇という核や、現在のゆったりと土台を固める時期の流れとも自然に響き合っています」といった温かい一文）をまとめ、その上で丁寧な追加鑑定本文（answer）を執筆してください。専門用語や断定表現は一切使わないでください。`;
+
+        parts.push({ text: existingText });
+
+        const payload = {
+          contents: [{ role: 'user', parts: parts }],
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                sectionTitle: { type: "STRING", description: "追加鑑定の美しい見出し" },
+                consistencyNote: { type: "STRING", description: "先の鑑定の核・強み・時期の流れとの一貫性・つながりの確認メッセージ" },
+                answer: { type: "STRING", description: "追加鑑定の本文（柔らかく温かい敬語、専門用語なし）" }
+              },
+              required: ["sectionTitle", "consistencyNote", "answer"]
+            }
+          }
+        };
+
+        const addonResult = await callGeminiWithRetry(payload);
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+        if (!report.addons) report.addons = [];
+        report.addons.push({
+          id: 'addon_' + Date.now(),
+          createdDateStr: dateStr,
+          question: addonQuestion,
+          sectionTitle: addonResult.sectionTitle,
+          consistencyNote: addonResult.consistencyNote,
+          answer: addonResult.answer
+        });
+
+        await saveReportToDB(report);
+        document.getElementById('addon-request-input').value = '';
+
+        renderReportView(report);
+        switchTab('report');
+        showToast('一貫性を確認のうえ、追加鑑定を追記しました！', 'success');
+
+      } catch (err) {
+        console.error(err);
+        switchTab('report');
+        showToast(describeApiError(err) || '追加鑑定の生成中にエラーが発生しました。もう一度お試しください。', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 鑑定書のレンダリング（1ページ目表紙・2ページ目約束・本編6単元・追加鑑定）
+    // =========================================================================
+    function getPlumeriaCornerSvg(className = "") {
+      return `
+        <svg class="${className}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="plumeriaPetalGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F59E0B"/>
+              <stop offset="35%" stop-color="#FDE047"/>
+              <stop offset="75%" stop-color="#FFFDF5"/>
+              <stop offset="100%" stop-color="#FFFFFF"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(60,60)">
+            <path d="M0,0 C-16,-18 -16,-45 0,-52 C16,-45 16,-18 0,0 Z" fill="url(#plumeriaPetalGrad)" transform="rotate(0)"/>
+            <path d="M0,0 C-16,-18 -16,-45 0,-52 C16,-45 16,-18 0,0 Z" fill="url(#plumeriaPetalGrad)" transform="rotate(72)"/>
+            <path d="M0,0 C-16,-18 -16,-45 0,-52 C16,-45 16,-18 0,0 Z" fill="url(#plumeriaPetalGrad)" transform="rotate(144)"/>
+            <path d="M0,0 C-16,-18 -16,-45 0,-52 C16,-45 16,-18 0,0 Z" fill="url(#plumeriaPetalGrad)" transform="rotate(216)"/>
+            <path d="M0,0 C-16,-18 -16,-45 0,-52 C16,-45 16,-18 0,0 Z" fill="url(#plumeriaPetalGrad)" transform="rotate(288)"/>
+            <circle cx="0" cy="0" r="6" fill="#F59E0B" opacity="0.55"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function renderReportView(report) {
+      const wrapper = document.getElementById('report-document-wrapper');
+
+      // 対象者お名前表示の組み立て
+      const namesDisplayHtml = report.subjects.map(s => `
+        <div class="py-2">
+          ${report.subjects.length > 1 ? `<span class="text-xs sm:text-sm text-gold-300 tracking-widest block mb-1">${escapeHtml(s.roleLabel)}</span>` : ''}
+          <span class="text-2xl sm:text-4xl font-bold font-serif text-white tracking-wider">${escapeHtml(s.name)} 様</span>
+          ${s.dob ? `<span class="block text-sm sm:text-base text-gold-300/90 mt-1">${escapeHtml(s.dob)}</span>` : ''}
+        </div>
+      `).join('<div class="w-12 h-px bg-gold-500/40 mx-auto my-2"></div>');
+
+      // 1ページ目：表紙
+      const coverHtml = `
+        <article class="print-page bg-navy-900 text-white rounded-3xl p-8 sm:p-14 border-4 border-double border-gold-500 shadow-2xl relative overflow-hidden flex flex-col justify-between min-h-[540px] sm:min-h-[680px]">
+          <div class="absolute inset-3 sm:inset-5 border border-gold-500/40 rounded-2xl pointer-events-none"></div>
+
+          <!-- プルメリア装飾 -->
+          <div class="absolute -top-4 -left-4 w-28 h-28 sm:w-36 sm:h-36 opacity-90 pointer-events-none">
+            ${getPlumeriaCornerSvg('w-full h-full')}
+          </div>
+          <div class="absolute -bottom-4 -right-4 w-32 h-32 sm:w-44 sm:h-44 opacity-90 pointer-events-none">
+            ${getPlumeriaCornerSvg('w-full h-full')}
+          </div>
+
+          <!-- 上部ラベル -->
+          <div class="text-center pt-6 relative z-10">
+            <span class="inline-block px-5 py-1.5 rounded-full border border-gold-400/60 bg-navy-950/80 text-gold-300 text-sm sm:text-base tracking-widest font-medium">
+              ${escapeHtml(report.genreLabel)}の鑑定
+            </span>
+          </div>
+
+          <!-- 中央タイトルとお名前 -->
+          <div class="text-center my-10 space-y-6 relative z-10">
+            <p class="text-gold-300/90 text-sm sm:text-base tracking-[0.25em] font-serif">あなた本来の輝きを紐解く</p>
+            <h1 class="text-4xl sm:text-6xl font-bold font-serif gold-gradient-text tracking-widest leading-tight">
+              強み鑑定書
+            </h1>
+            <div class="flex items-center justify-center gap-3 my-4">
+              <span class="h-px w-16 bg-gold-500/70"></span>
+              <span class="text-gold-400 text-sm">✦</span>
+              <span class="h-px w-16 bg-gold-500/70"></span>
+            </div>
+
+            <div class="bg-navy-950/65 border border-gold-500/40 rounded-2xl py-6 px-6 max-w-lg mx-auto backdrop-blur-sm">
+              ${namesDisplayHtml}
+            </div>
+          </div>
+
+          <!-- 下部日付 -->
+          <div class="text-center pb-4 relative z-10 space-y-2">
+            <p class="text-sm sm:text-base text-gold-300 tracking-widest font-serif">作成日：${escapeHtml(report.createdDateStr)}</p>
+          </div>
+        </article>
+      `;
+
+      // 2ページ目：読む前に、大切なお約束（厳格な8項目）
+      const promiseListHtml = PROMISE_ITEMS.map(item => `
+        <li class="flex items-start gap-3.5 py-2.5 border-b border-gold-500/20 last:border-b-0">
+          <span class="text-gold-600 font-bold text-xl leading-none mt-1 shrink-0">・</span>
+          <span class="kantei-body-text text-navy-950">${escapeHtml(item)}</span>
+        </li>
+      `).join('');
+
+      const promisePageHtml = `
+        <article class="print-page bg-plumeria-cream rounded-3xl p-7 sm:p-12 gold-border-card relative overflow-hidden">
+          <div class="absolute top-3 right-3 w-20 h-20 opacity-40 pointer-events-none">
+            ${getPlumeriaCornerSvg('w-full h-full')}
+          </div>
+
+          <div class="border-b-2 border-gold-500 pb-4 mb-6">
+            <span class="text-xs sm:text-sm font-bold text-gold-700 tracking-widest block mb-1">PLEASE READ BEFORE OPENING</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-navy-950 font-serif">読む前に、大切なお約束</h2>
+          </div>
+
+          <p class="kantei-body-text mb-5 text-navy-950">
+            この鑑定書を安心してお役立ていただくために、はじめにお伝えしたい大切なことです。
+          </p>
+
+          <ul class="bg-white rounded-2xl p-5 sm:p-7 border border-gold-500/40 shadow-inner space-y-1">
+            ${promiseListHtml}
+          </ul>
+        </article>
+      `;
+
+      // 3ページ目以降：厳格な順序の6単元（核 → 強み → 力が出やすい場面 → 苦手に感じやすいことと整え方 → 時期の流れ → 最後に）
+      const units = [
+        { num: '01', title: '核', subtitle: 'あなたの根っこにある一番大切な本質', content: report.sections.core, icon: 'fa-compass' },
+        { num: '02', title: '強み', subtitle: '自然に発揮できる素晴らしい資質と魅力', content: report.sections.strengths, icon: 'fa-sun' },
+        { num: '03', title: '力が出やすい場面', subtitle: '心地よく輝き、のびのびと動ける環境や役割', content: report.sections.scenes, icon: 'fa-seedling' },
+        { num: '04', title: '苦手に感じやすいことと整え方', subtitle: '無理をしやすいポイントと、心をほぐすヒント', content: report.sections.challengesAndCare, icon: 'fa-mug-hot' },
+        { num: '05', title: '時期の流れ', subtitle: '今の空気感と、これからの穏やかな過ごし方', content: report.sections.flowOfTime, icon: 'fa-water' },
+        { num: '06', title: '最後に', subtitle: 'あなたへ贈るメッセージ', content: report.sections.closing, icon: 'fa-feather-pointed' }
+      ];
+
+      const mainUnitsHtml = units.map(u => `
+        <section class="unit-card bg-white rounded-2xl p-6 sm:p-9 border-2 border-gold-500/45 shadow-md space-y-4">
+          <div class="flex items-center gap-3.5 border-b border-gold-500/30 pb-3.5">
+            <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0 shadow">
+              <i class="fa-solid ${u.icon} text-lg"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-gold-700 tracking-widest block">CHAPTER ${u.num}</span>
+              <h3 class="text-2xl sm:text-3xl font-bold text-navy-950 font-serif">${escapeHtml(u.title)}</h3>
+            </div>
+          </div>
+          <p class="text-sm font-bold text-navy-800/85">${escapeHtml(u.subtitle)}</p>
+          <div class="kantei-body-text pt-1">
+            ${formatMultilineText(u.content)}
+          </div>
+        </section>
+      `).join('');
+
+      // 追加鑑定セクション（ある場合、両方のPDFにそのまま含まれる）
+      let addonsHtml = '';
+      if (report.addons && report.addons.length > 0) {
+        const addonCards = report.addons.map((addon, idx) => `
+          <section class="unit-card bg-white rounded-2xl p-6 sm:p-9 border-2 border-gold-500 shadow-md space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/30 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="px-3.5 py-1 rounded-lg bg-navy-900 text-gold-300 text-sm font-bold">追加鑑定 ${idx + 1}</span>
+                <h3 class="text-xl sm:text-2xl font-bold text-navy-950 font-serif">${escapeHtml(addon.sectionTitle)}</h3>
+              </div>
+              <span class="text-xs sm:text-sm text-slate-500">追記日：${escapeHtml(addon.createdDateStr)}</span>
+            </div>
+
+            <div class="bg-plumeria-petal border border-gold-400/50 rounded-xl p-4">
+              <div class="text-xs font-bold text-navy-800 mb-1">【追加でご相談いただいたテーマ】</div>
+              <div class="text-base font-bold text-navy-950">${escapeHtml(addon.question)}</div>
+            </div>
+
+            <div class="bg-navy-900/5 border-l-4 border-gold-500 px-4 py-3 rounded-r-xl text-sm sm:text-base text-navy-950">
+              <span class="font-bold text-gold-700"><i class="fa-solid fa-link mr-1.5"></i>これまでの鑑定とのつながり：</span>
+              ${escapeHtml(addon.consistencyNote)}
+            </div>
+
+            <div class="kantei-body-text pt-1">
+              ${formatMultilineText(addon.answer)}
+            </div>
+          </section>
+        `).join('');
+
+        addonsHtml = `
+          <div class="pt-6 space-y-6">
+            <div class="flex items-center gap-3 px-2">
+              <span class="h-px flex-1 bg-gold-500/60"></span>
+              <span class="text-lg sm:text-xl font-bold font-serif text-navy-950 bg-plumeria-cream px-5 py-1.5 rounded-full border border-gold-500">
+                追加の読み解き
+              </span>
+              <span class="h-px flex-1 bg-gold-500/60"></span>
+            </div>
+            ${addonCards}
+          </div>
+        `;
+      }
+
+      const bodyPagesHtml = `
+        <article class="print-page bg-plumeria-cream rounded-3xl p-6 sm:p-10 gold-border-card space-y-7 relative">
+          <div class="flex items-center justify-between border-b-2 border-gold-500 pb-4">
+            <div>
+              <span class="text-xs font-bold text-gold-700 tracking-widest block">STRENGTH READING REPORT</span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-navy-950 font-serif">${escapeHtml(report.fullTitle)}</h2>
+            </div>
+            <div class="w-14 h-14 shrink-0">
+              ${getPlumeriaCornerSvg('w-full h-full')}
+            </div>
+          </div>
+
+          <div class="space-y-7">
+            ${mainUnitsHtml}
+          </div>
+
+          ${addonsHtml}
+        </article>
+      `;
+
+      wrapper.innerHTML = coverHtml + promisePageHtml + bodyPagesHtml;
+    }
+
+    // =========================================================================
+    // 2種類のPDF出力（1: 携帯で見る用 / 2: 印刷用A4）
+    // =========================================================================
+    function preparePdfExport(mode) {
+      const modal = document.getElementById('pdf-guide-modal');
+      const titleEl = document.getElementById('pdf-modal-title');
+      const descEl = document.getElementById('pdf-modal-desc');
+      const printStyleEl = document.getElementById('dynamic-print-style');
+
+      document.body.classList.remove('print-mode-mobile', 'print-mode-a4');
+
+      if (mode === 'mobile') {
+        document.body.classList.add('print-mode-mobile');
+        titleEl.textContent = '携帯で見る用 PDF（縦長で文字が大きいPDF）';
+        descEl.textContent = 'スマートフォンで拡大せずにそのままスラスラ読めるよう、大きな文字サイズと縦長画面に合わせたレイアウトに切り替えました。追加の鑑定まで全体が含まれます。';
+        printStyleEl.textContent = `
+          @page {
+            size: 135mm 240mm;
+            margin: 6mm;
+          }
+        `;
+      } else {
+        document.body.classList.add('print-mode-a4');
+        titleEl.textContent = '印刷用 PDF（A4）';
+        descEl.textContent = '紙に印刷してお渡しするのに最適なA4縦サイズ・改ページ調整済みのレイアウトに切り替えました。追加の鑑定まで全体が含まれます。';
+        printStyleEl.textContent = `
+          @page {
+            size: A4 portrait;
+            margin: 10mm;
+          }
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('execute-print-btn').onclick = () => {
+        closePdfModal();
+        setTimeout(() => {
+          window.print();
+        }, 200);
+      };
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdf-guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 履歴一覧の表示・削除・バックアップ（エクスポート/インポート）
+    // =========================================================================
+    async function updateHistoryBadge() {
+      const reports = await getAllReportsFromDB();
+      document.getElementById('history-count-badge').textContent = reports.length;
+    }
+
+    async function renderHistoryList() {
+      const container = document.getElementById('history-list-container');
+      const reports = await getAllReportsFromDB();
+      await updateHistoryBadge();
+
+      if (reports.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-gold-500/50 space-y-3">
+            <div class="w-14 h-14 rounded-full bg-navy-900/10 text-navy-900 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-book-open text-2xl"></i>
+            </div>
+            <p class="text-lg font-bold text-navy-950">まだ作成された鑑定書はありません</p>
+            <p class="text-sm text-slate-600">「新規作成」から命式のスクリーンショットを添付して、最初の強み鑑定書を作成してみましょう。</p>
+            <button onclick="switchTab('create')" class="gold-btn px-6 py-3 rounded-xl text-base mt-2 inline-flex items-center gap-2">
+              <i class="fa-solid fa-pen-nib"></i>
+              <span>新規作成画面へ</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = reports.map(rep => {
+        const names = rep.subjects.map(s => `${s.name}様`).join(' ＆ ');
+        const addonCount = rep.addons ? rep.addons.length : 0;
+        return `
+          <div class="bg-white border-2 border-gold-500/40 hover:border-gold-500 rounded-2xl p-5 shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-0.5 rounded-full bg-navy-900 text-gold-300 text-xs font-bold">${escapeHtml(rep.genreLabel)}</span>
+                <span class="text-xs sm:text-sm text-slate-500">${escapeHtml(rep.createdDateStr)}</span>
+                ${addonCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">追加鑑定 ${addonCount}件</span>` : ''}
+              </div>
+              <h3 class="text-xl font-bold text-navy-950 font-serif">${escapeHtml(names)}</h3>
+              <p class="text-sm text-slate-600 line-clamp-1">ご相談：${escapeHtml(rep.customRequest)}</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openSavedReport('${escapeHtml(rep.id)}')" class="gold-btn px-5 py-3 rounded-xl text-sm sm:text-base flex items-center gap-2">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <span>開く・追加鑑定</span>
+              </button>
+              <button onclick="deleteSavedReport('${escapeHtml(rep.id)}')" title="削除" class="w-11 h-11 rounded-xl border border-slate-300 text-slate-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 flex items-center justify-center transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openSavedReport(id) {
+      const report = await getReportByIdFromDB(id);
+      if (!report) {
+        showToast('鑑定書データの読み込みに失敗しました。', 'error');
+        return;
+      }
+      state.currentReportId = report.id;
+      renderReportView(report);
+      switchTab('report');
+    }
+
+    async function deleteSavedReport(id) {
+      const ok = await showConfirmModal(
+        '鑑定書の削除',
+        'この鑑定書を履歴から削除してもよろしいですか？（削除すると元に戻せません）'
+      );
+      if (!ok) return;
+
+      await deleteReportFromDB(id);
+      await renderHistoryList();
+      showToast('履歴から削除しました。', 'info');
+    }
+
+    async function exportAllHistoryJson() {
+      const reports = await getAllReportsFromDB();
+      if (reports.length === 0) {
+        showToast('バックアップする履歴がありません。', 'info');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(reports, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      a.href = url;
+      a.download = `kantei_backup_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('バックアップファイルをダウンロードしました。', 'success');
+    }
+
+    async function importHistoryJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const list = JSON.parse(text);
+        if (!Array.isArray(list)) throw new Error('形式が正しくありません');
+        let restored = 0;
+        for (const item of list) {
+          if (item && item.id && item.sections && Array.isArray(item.subjects)) {
+            await saveReportToDB(item);
+            restored++;
+          }
+        }
+        await renderHistoryList();
+        showToast(`${restored}件の鑑定書履歴を復元しました。`, 'success');
+      } catch (err) {
+        showToast('バックアップファイルの読み込みに失敗しました。', 'error');
+      }
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 初期化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderSubjectsForm();
+      refreshApiKeyStatus();
+      await updateHistoryBadge();
+    });
+  </script>
+</body>
+</html>
