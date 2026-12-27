@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守護天使の教育係 早見</title>
+<meta name="claude:search" content="スピリチュアル講座で使う大天使の早見ページ。15の大天使から名前を選ぶと、何の天使か、役割、得意技、守護天使に教えること、頼み方と祈りの言葉が表示され、文章をコピーできる。選んだ天使の色に画面が変わり、翼のある天使の絵が出る。大天使図鑑、エンジェル一覧。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--c:#8fb4f0;--bg:light-dark(#fff,#15131c);--ink:light-dark(#211c30,#f3effa);--sub:light-dark(#544d66,#c3bbd3);--line:light-dark(#d9d4e3,#3b3649);
+--field:light-dark(var(--c),color-mix(in srgb,var(--c) 32%,#15131c));--soft:light-dark(color-mix(in srgb,var(--c) 26%,#fff),color-mix(in srgb,var(--c) 14%,#15131c));
+--deep:light-dark(color-mix(in srgb,var(--c) 50%,#211c30),var(--c))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;line-break:strict}
+h1,h2,h3,blockquote{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;margin:0;text-wrap:balance}
+p,ul,ol{margin:0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+header.band{padding-block:20px 22px}
+h1{font-size:clamp(23px,3.4vw,32px);line-height:1.3}
+header p{color:var(--sub);margin:2px 0 14px}
+#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#pick button{min-height:58px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.35;font-weight:700}
+#pick small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+#pick button:not([aria-pressed=true]):hover{background:var(--soft)}
+#pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pick button[aria-pressed=true] small{color:inherit}
+#stage{background:var(--field);transition:background .4s;padding-block:0;scroll-margin-top:0}
+#stage .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px}
+#stage svg{display:block;width:100%;max-height:460px}
+#stage .t{padding-block:28px}
+#of{font-size:18px;font-weight:700}
+#name{font-size:clamp(36px,6vw,52px);line-height:1.2}
+#mean{margin:6px 0 16px}
+#role{font-size:18px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nav button,#copy{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid var(--ink);background:none;font-weight:700}
+#copy{background:var(--ink);color:var(--bg)}
+h2{font-size:clamp(21px,2.6vw,26px);line-height:1.4;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(24px,5vw,64px)}
+#skill{list-style:none;padding:0}
+#skill li{padding:12px 0;border-top:1px solid var(--line)}
+#skill b{display:block;font-size:18px}
+.ask{background:var(--soft)}
+blockquote{font-size:clamp(19px,2.5vw,24px);line-height:1.9;font-weight:600;text-wrap:wrap}
+.ask p+p{margin-top:12px}
+ol{padding-left:1.4em}ol li{padding:5px 0}
+.note{color:var(--sub);font-size:14px}
+@media(max-width:640px){#pick button{font-size:14px;padding-inline:2px}#pick{grid-template-columns:repeat(3,minmax(0,1fr))}#stage .in,.two{grid-template-columns:minmax(0,1fr)}#stage .in{gap:0}#stage svg{max-height:290px}#stage .t{padding-block:4px 28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>守護天使の教育係 早見</h1>
+<p>読み解きで出た大天使の名前を選んでください。</p>
+<div id="pick" role="group" aria-label="大天使の名前"></div>
+</div></header>
+<main>
+<section class="band" id="stage"><div class="in">
+<svg id="art" viewBox="0 0 440 400" aria-hidden="true"></svg>
+<div class="t" aria-live="polite">
+<p id="of"></p><h2 id="name"></h2><p id="mean"></p><p id="role"></p>
+<div class="nav"><button id="copy">この内容をコピー</button><button id="prev">前の天使</button><button id="next">次の天使</button></div>
+</div></div></section>
+<section class="band"><div class="in two">
+<div><h2>得意技</h2><ul id="skill"></ul></div>
+<div><h2>あなたの守護天使に教えること</h2><p id="teach"></p>
+<h2 style="margin-top:28px">こんなときに頼る</h2><p id="when"></p></div>
+</div></section>
+<section class="band ask"><div class="in two">
+<div><h2>頼むときの言葉</h2><blockquote id="pray"></blockquote></div>
+<div><h2>頼み方のコツ</h2><p id="tip"></p><p id="sign"></p></div>
+</div></section>
+<section class="band"><div class="in two">
+<div><h2>どの天使にも共通の頼み方</h2><ol>
+<li>静かな場所で、ゆっくり3回呼吸する。</li>
+<li>天使の名前を呼ぶ。声でも心の中でもよい。</li>
+<li>願いを一つにしぼり、具体的に伝える。</li>
+<li>「私と、かかわるすべての人にとって最善の形で」と添える。</li>
+<li>先に「ありがとうございます」と伝え、方法と時期はまかせる。</li>
+<li>ひらめきや気になる出来事があれば、小さく行動してみる。</li>
+</ol></div>
+<div><h2>守護天使と教育係のちがい</h2>
+<p>守護天使は、生まれたときからあなた一人に寄り添う天使。教育係の大天使は、その守護天使に得意分野を教え、あなたへの導き方を支える先生役です。お願いするときは、両方に呼びかけます。</p>
+<p class="note" style="margin-top:16px">天使の役割・色・名前の意味は、伝承や流派によって異なります。「教育係」としての説明は、一般的な天使の役割をもとに講座用にまとめたものです。心身の不調、法律やお金の問題は、医師や専門家への相談とあわせてご活用ください。</p></div>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// 文章を直すときは、ここを書きかえる
+const A=[
+{id:'michael',n:'ミカエル',of:'守護と勇気の天使',c:'#8fb4f0',col:'ロイヤルブルー',mean:'「神に似た者は誰か」',
+role:'天使たちを率いるリーダー。恐れや不安を断ち切り、あなたと大切な人を守ります。',
+sk:[['守りの盾','人混みや苦手な相手から受ける重たい気を遠ざける'],['光の剣','執着、恐れ、終わった人間関係への思いを断ち切る'],['使命への後押し','進む道をはっきりさせ、踏み出す勇気をくれる']],
+teach:'危険や無理を早めに知らせる方法と、あなたの心の境界線を守る方法。教育係につくと、「嫌なものは嫌」と言える強さを育てる導きが増えます。',
+when:'不安で眠れない夜、大事な決断の前、引っ越しや移動のとき、人の影響を受けて疲れたとき。',
+pray:'大天使ミカエル、私と守護天使のそばに来てください。私を青い光で包み、不要な恐れを断ち切ってください。勇気をもって進めるよう導いてください。',
+tip:'遠慮せず、短く力強く頼みます。手放したいものを具体的に言い、剣で切ってもらう場面を思い描きます。',sign:'急に体が温かくなる、青い光が見える、はっきりした言葉が心に浮かぶ。',
+ic:'M24 4v28M14 30h20M24 32v11M20 43h8M21 9l3-5 3 5'},
+{id:'gabriel',n:'ガブリエル',of:'伝達と表現の天使',c:'#f0b98d',col:'銅色・白',mean:'「神は私の力」',
+role:'大切な知らせを届けるメッセンジャー。聖母マリアに受胎を告げた天使として知られ、伝える仕事と子どもにかかわる人を支えます。',
+sk:[['言葉を届ける','話す、書く、教える、発信する力を引き出す'],['創造を形にする','先延ばしを止め、作品や企画を完成へ導く'],['親子の支え','妊娠、出産、子育て、養子縁組を見守る']],
+teach:'メッセージを、あなたに伝わる言葉や夢に変えて届ける方法。教育係につくと、自分の声で伝えることが学びの中心になります。',
+when:'講座や発表の前、文章が書けないとき、言いにくいことを伝えるとき、子どものことで悩むとき。',
+pray:'大天使ガブリエル、私と守護天使のそばに来てください。私の本当の思いを、相手に届く優しい言葉にしてください。伝える勇気をください。',
+tip:'紙に書いて頼むのがおすすめです。頼んだあと、浮かんだ言葉をそのまま3分間書き出します。',sign:'同じ言葉を何度も見聞きする、印象的な夢を見る、白い花が目に入る。',
+ic:'M24 44V24M24 24c-9-2-12-10-10-17 5 2 8 5 10 10 2-5 5-8 10-10 2 7-1 15-10 17M24 38c-6 0-9-3-10-7 6 0 9 2 10 7'},
+{id:'raphael',n:'ラファエル',of:'癒しと旅の天使',c:'#86d3a4',col:'エメラルドグリーン',mean:'「神は癒す」',
+role:'心と体の癒しを支える天使。伝承では旅人トビアに付き添ったことから、旅の守り手でもあります。',
+sk:[['緑の癒しの光','心身の回復する力に寄り添い、安らぎを届ける'],['癒し手を育てる','セラピスト、看護、介護など人を癒す人を導く'],['旅の安全','移動や旅行がなめらかに進むよう見守る']],
+teach:'あなたの疲れに気づき、休息や必要な助けへ導く方法。教育係につくと、人を癒す前に自分を癒すことを学びます。',
+when:'疲れがたまったとき、大切な人の回復を祈るとき、生活習慣を整えたいとき、旅行の前。',
+pray:'大天使ラファエル、私と守護天使のそばに来てください。癒しの緑の光で、私の心と体を包んでください。必要な休息と助けへ導いてください。',
+tip:'つらい部分に手をあて、緑の光を吸い込むように呼吸します。ほかの人のために頼むときは「本人の望む形で」と添えます。治療中の方は、治療を続けながら祈りましょう。',sign:'緑色の光や自然に目がいく、ふっと力が抜ける、休み方や相談先の情報が届く。',
+ic:'M24 4v40M24 10c10 0 10 8 0 9-10 1-10 9 0 10 8 1 8 7 0 8M17 6h14'},
+{id:'uriel',n:'ウリエル',of:'知恵とひらめきの天使',c:'#f2d66b',col:'黄色・金色',mean:'「神の光」',
+role:'暗い道を照らす知恵の天使。混乱した状況を整理し、現実的な答えを見つける手助けをします。',
+sk:[['ひらめき','問題を解くアイデアを思いつかせる'],['学びの支え','勉強、試験、研究、仕事の理解を深める'],['先を照らす','見落としに気づかせ、備えを促す']],
+teach:'直感を、実際に使えるアイデアとして届ける方法。教育係につくと、経験を知恵に変える力が育ちます。',
+when:'試験や会議の前、答えが見えないとき、情報が多すぎて迷うとき、企画を考えるとき。',
+pray:'大天使ウリエル、私と守護天使のそばに来てください。この問題に知恵の光を当ててください。次にすることを、わかりやすく教えてください。',
+tip:'「どうすれば」と質問の形で頼みます。答えは静かに頭に浮かぶことが多いので、すぐメモします。',sign:'突然アイデアが浮かぶ、必要な本や情報に出会う、明かりが気になる。',
+ic:'M24 44c-9 0-13-6-12-13 1-8 10-12 10-26 9 6 15 16 14 26-1 8-5 13-12 13M24 43c-6-4-5-10 0-16 5 6 6 12 0 16'},
+{id:'chamuel',n:'チャミュエル',of:'愛と探しものの天使',c:'#f5a9c0',col:'ピンク・淡い緑',mean:'「神を探し求める者」',
+role:'無条件の愛を伝える天使。すべてを見通す目で、縁、仕事、なくしものなど、あなたに必要なものを見つけます。',
+sk:[['見つける力','なくしもの、住まい、仕事、合う相手を探す'],['愛を育てる','恋愛、結婚、友情の絆を温める'],['心の平和','不安を静め、自分を大切にする気持ちを戻す']],
+teach:'あなたに合う人や場所へ、自然に足が向くように導く方法。教育係につくと、まず自分を愛することを学びます。',
+when:'出会いを願うとき、関係を修復したいとき、探しものがあるとき、自分を好きになれないとき。',
+pray:'大天使チャミュエル、私と守護天使のそばに来てください。私の心を愛で満たしてください。私に必要な人、もの、場所へ導いてください。',
+tip:'胸に手をあてて頼みます。特定の人の心を変えるお願いではなく、「お互いに幸せな関係へ」と願います。',sign:'胸が温かくなる、ふと思い出した場所に探しものがある、ハートの形をよく見る。',
+ic:'M24 42C10 32 5 25 6 17 8 7 20 7 24 16 28 7 40 7 42 17c1 8-4 15-18 25'},
+{id:'jophiel',n:'ジョフィエル',of:'美と喜びの天使',c:'#f389ad',col:'濃いピンク・黄色',mean:'「神の美」',
+role:'思考、暮らし、外見を美しく整える天使。ものごとのよい面に目を向けさせてくれます。',
+sk:[['思考の切り替え','否定的な考えを、感謝と希望に変える'],['空間を整える','片づけや部屋づくりのやる気を起こす'],['美の感性','服、色、芸術のセンスを引き出す']],
+teach:'あなたの考えがとがったとき、やさしい見方に戻す方法。教育係につくと、日常の美しさに気づくことが学びになります。',
+when:'考えが暗くなるとき、部屋が散らかっているとき、写真撮影や人前に出る前、創作のとき。',
+pray:'大天使ジョフィエル、私と守護天使のそばに来てください。私の考えと暮らしを美しく整えてください。今日のよいところに気づかせてください。',
+tip:'机の上やかばんなど、小さな場所を片づけながら頼みます。花を一輪飾るのもよい合図です。',sign:'急に片づけたくなる、花や色がきれいに見える、考え方がふっと変わる。',
+ic:'M24 24c-8-6-6-18 0-19 6 1 8 13 0 19M24 24c3-9 15-11 18-6 1 6-9 12-18 6M24 24c9 3 11 15 6 18-6 1-12-9-6-18M24 24c-3 9-15 11-18 6-1-6 9-12 18-6M24 24c-9-3-11-15-6-18'},
+{id:'zadkiel',n:'ザドキエル',of:'許しと記憶の天使',c:'#a9a0ec',col:'すみれ色・藍色',mean:'「神の正義」',
+role:'慈悲と許しの天使。つらい思い出にからんだ感情をゆるめ、心を自由にします。',
+sk:[['許しへの導き','自分や人を責める気持ちを手放す助けをする'],['記憶の支え','覚える力、思い出す力を助ける'],['感情の変容','怒りや後悔を、学びと思いやりに変える']],
+teach:'過去の痛みに触れたとき、あなたを責めずに支える方法。教育係につくと、過去から自由になることが学びになります。',
+when:'後悔が消えないとき、許せない人がいるとき、暗記や試験のとき、忘れものを思い出したいとき。',
+pray:'大天使ザドキエル、私と守護天使のそばに来てください。過去の痛みをすみれ色の光で包み、やわらげてください。自分を許せるよう助けてください。',
+tip:'許せない気持ちがあるままで頼んでかまいません。「許す準備を手伝ってください」から始めます。許すことは、相手の行いを認めることでも、付き合いを続けることでもありません。',sign:'涙が自然に出る、忘れていたよい思い出がよみがえる、紫色が気になる。',
+ic:'M24 6l4 13 14 0-11 9 4 14-11-9-11 9 4-14L6 19h14z'},
+{id:'ariel',n:'アリエル',of:'自然と豊かさの天使',c:'#eeb0a6',col:'淡いピンク',mean:'「神の獅子」',
+role:'動物、植物、大地を守る天使。暮らしに必要なものが満たされるよう支えます。',
+sk:[['豊かさの後押し','必要なお金、機会、ものを受け取る準備を助ける'],['動物と自然の守り','ペットや野生動物、環境を見守る'],['大地とのつながり','自然の中で力を取り戻させる']],
+teach:'あなたの暮らしに必要なものを見きわめ、受け取るチャンスを知らせる方法。教育係につくと、遠慮せず受け取ることを学びます。',
+when:'生活や仕事の豊かさを願うとき、ペットのことを祈るとき、自然に触れたいとき、自信を持ちたいとき。',
+pray:'大天使アリエル、私と守護天使のそばに来てください。私に必要な豊かさを受け取れるよう導いてください。動物と自然もお守りください。',
+tip:'木や土のそば、または植物の近くで頼みます。金額だけでなく、何のために必要かを伝えます。',sign:'動物や鳥が近くに来る、必要なものを譲られる、自然に呼ばれる感じがする。',
+ic:'M24 44V20M24 30C10 30 7 20 8 10c11 1 16 8 16 20M24 24c0-10 6-17 16-18 1 11-4 18-16 18'},
+{id:'azrael',n:'アズラエル',of:'別れと慰めの天使',c:'#e8dcc0',col:'乳白色',mean:'「神が助ける者」',
+role:'旅立つ魂に付き添い、残された人の悲しみを支える天使。静かで、とても優しい存在とされます。',
+sk:[['悲しみへの寄り添い','大切な人やペットを失った心を支える'],['移り変わりの支え','離婚、退職、卒業など人生の節目を見守る'],['聴く人を助ける','カウンセラーや見送る立場の人に言葉を授ける']],
+teach:'言葉で急がせず、ただそばにいる方法。教育係につくと、終わりを受けとめ、次の始まりを迎える力が育ちます。',
+when:'大切な存在を亡くしたとき、別れを受け入れられないとき、悲しむ人に寄り添うとき。',
+pray:'大天使アズラエル、私と守護天使のそばに来てください。この悲しみを、そばで支えてください。旅立った大切な存在に、私の愛を届けてください。',
+tip:'うまく話せなくても、泣いたままで大丈夫です。立ち直る期限は決めず、一人でつらいときは身近な人や専門家にも頼ります。',sign:'静かな安心感がある、故人との温かい思い出が浮かぶ、白い羽を見つける。',
+ic:'M8 40C10 20 20 8 40 6c0 18-10 28-26 28M8 40c6-12 14-19 24-26M20 34l-2-8M28 30l-2-9'},
+{id:'haniel',n:'ハニエル',of:'月と女性性の天使',c:'#b5d3ea',col:'月の青白い光',mean:'「神の恵み」',
+role:'月の力と結びつく、優雅さと直感の天使。心と体のリズムをやさしく受けとめます。',
+sk:[['直感を開く','感じる力や霊的な感性を育てる'],['月のリズム','心や体の波とうまく付き合えるよう支える'],['優雅さ','人前で落ち着き、自然な魅力を出す']],
+teach:'気分の波や直感を、大切なサインとして伝える方法。教育係につくと、感受性を長所として使えるようになります。',
+when:'感情が揺れるとき、直感を信じたいとき、大事な面会やデートの前、満月や新月の夜。',
+pray:'大天使ハニエル、私と守護天使のそばに来てください。月の光で私の心を静めてください。自分の直感を信じられるよう導いてください。',
+tip:'月の見える夜がおすすめです。満月には手放したいこと、新月には始めたいことを伝えます。',sign:'月がふと目に入る、予感が当たる、気持ちがすっと静まる。',
+ic:'M33 6C17 8 9 18 11 29c2 10 14 16 26 10-11-1-17-8-17-16 0-8 5-13 13-17M37 16v8M33 20h8'},
+{id:'jeremiel',n:'エレミエル',of:'人生の振り返りの天使',c:'#b98fd6',col:'濃い紫',mean:'「神の慈悲」',
+role:'これまでの人生を見直し、これからを選び直す手助けをする天使。ジェレミエルとも呼ばれます。',
+sk:[['人生の棚おろし','経験の意味と、くり返す型に気づかせる'],['未来の見通し','今の選択が向かう先を考えさせる'],['夢の理解','夢や心に浮かぶ映像を読み解く助けをする']],
+teach:'過去の出来事から、今のあなたに必要な学びを選んで見せる方法。教育係につくと、自分の歩みを優しく見直せるようになります。',
+when:'誕生日や年末、転機のとき、同じ失敗をくり返すとき、将来の方向を考えるとき。',
+pray:'大天使エレミエル、私と守護天使のそばに来てください。私の歩みを慈しみの目で見せてください。次に選ぶ道を教えてください。',
+tip:'寝る前に頼み、朝起きてすぐ夢や気持ちを書きます。反省だけでなく、できたことも3つ書きます。',sign:'昔の知人や出来事を思い出す、意味のありそうな夢を見る、くり返しに気づく。',
+ic:'M12 6h24M12 42h24M15 6c0 10 4 13 9 18-5 5-9 8-9 18M33 6c0 10-4 13-9 18 5 5 9 8 9 18M19 38c2-4 8-4 10 0'},
+{id:'raguel',n:'ラグエル',of:'調和と公正の天使',c:'#9fd0e6',col:'淡い青',mean:'「神の友」',
+role:'天使たちの調和を保つまとめ役。人と人の間に入り、公平で穏やかな解決を助けます。',
+sk:[['仲直りの橋渡し','家族、友人、職場の対立をやわらげる'],['公平さを守る','不当な扱いに声を上げる力をくれる'],['仲間づくり','集まりやチームの協力を育てる']],
+teach:'相手の立場とあなたの立場を、両方大切にする導き方。教育係につくと、我慢ではない調和を学びます。',
+when:'けんかのあと、話し合いの前、不公平に感じるとき、グループをまとめるとき。',
+pray:'大天使ラグエル、私と守護天使のそばに来てください。この関係に公平さと調和をもたらしてください。お互いを尊重して話せるよう導いてください。',
+tip:'どちらが正しいかではなく、望む関係を伝えます。話し合いの場に先に行ってもらうよう頼むのもよい方法です。',sign:'相手から連絡が来る、ちょうどよい言葉が浮かぶ、間に入る人が現れる。',
+ic:'M24 6v36M15 42h18M8 13h32M8 13L3 27h10zM40 13l-5 14h10zM3 27c1 6 9 6 10 0M35 27c1 6 9 6 10 0'},
+{id:'raziel',n:'ラジエル',of:'神秘と叡智の天使',c:'#c9b6f2',col:'虹色',mean:'「神の秘密」',
+role:'宇宙の秘密を知るとされる天使。伝承では、アダムに知恵の書を授けたと語られます。',
+sk:[['神秘の理解','占い、象徴、スピリチュアルな学びを深める'],['願いを形にする','意図をはっきりさせ、実現へ向かわせる'],['深い癒し','古い思い込みや、過去世から続くと感じるテーマに気づかせる']],
+teach:'高い知恵を、今のあなたが理解できる大きさにして届ける方法。教育係につくと、学んだことを日常で使うのが課題になります。',
+when:'占いやカードを読む前、講座で学ぶとき、瞑想のとき、願いを明確にしたいとき。',
+pray:'大天使ラジエル、私と守護天使のそばに来てください。私に必要な知恵を、理解できる形で示してください。正しく優しく使えるよう導いてください。',
+tip:'瞑想の前に頼みます。意味を急いで決めず、見えた形や色、数字を記録しておきます。',sign:'虹を見る、同じ記号や数字に出会う、難しかったことが急にわかる。',
+ic:'M24 13C18 8 11 8 5 10v28c6-2 13-2 19 3 6-5 13-5 19-3V10c-6-2-13-2-19 3v28M34 17v8M30 21h8'},
+{id:'metatron',n:'メタトロン',of:'成長と神聖図形の天使',c:'#a7d38f',col:'緑・すみれ色',mean:'語源は諸説あり、不明',
+role:'天の書記とされる天使。人間のエノクが天使になったという伝承があり、霊的に成長する人や子どもを支えます。',
+sk:[['メタトロンキューブ','神聖な図形の光で、気の滞りを整える'],['優先順位を整える','時間、集中力、やることを整理する'],['子どもの導き','感受性の強い子や、学びに悩む子を見守る']],
+teach:'あなたの成長を記録し、今の段階に合った課題を選ぶ方法。教育係につくと、学びを続け、実践する力が育ちます。',
+when:'集中できないとき、予定がいっぱいのとき、霊的な学びを始めるとき、子どもの成長を祈るとき。',
+pray:'大天使メタトロン、私と守護天使のそばに来てください。神聖な光で私のエネルギーを整えてください。今いちばん大切なことに集中させてください。',
+tip:'やることを紙に書き出し、「一番目を教えてください」と頼みます。光る立体が頭から足へ通る場面を思い描きます。',sign:'図形や「11:11」が目に入る、やる順番が急に決まる、集中が続く。',
+ic:'M24 4l17 10v20L24 44 7 34V14zM24 4L7 34h34zM24 44L7 14h34z'},
+{id:'sandalphon',n:'サンダルフォン',of:'祈りと音楽の天使',c:'#7fd0cf',col:'ターコイズ',mean:'「兄弟」という説がある',
+role:'地上の祈りを花冠に編み、天へ届けるとされる天使。預言者エリヤが天使になったという伝承があり、メタトロンの兄弟とも言われます。',
+sk:[['祈りを届ける','言葉にならない願いも受けとり、天へ運ぶ'],['音楽の力','歌、演奏、音による癒しを支える'],['地に足をつける','ふわふわした心を、今ここに戻す']],
+teach:'あなたの小さな祈りを聞き取り、答えを音や歌で返す方法。教育係につくと、祈ることと受け取ることの両方を学びます。',
+when:'願いが届いていないと感じるとき、歌や演奏の前、心が落ち着かないとき、感謝を伝えたいとき。',
+pray:'大天使サンダルフォン、私と守護天使のそばに来てください。私の祈りを天へ届けてください。答えに気づき、受け取れるよう助けてください。',
+tip:'好きな音楽を流す、歌う、鼻歌にのせるなど、音と一緒に頼みます。足の裏が床につく感覚も味わいます。',sign:'気になる歌詞が耳に残る、同じ曲を何度も聞く、鈴のような音を感じる。',
+ic:'M18 38V10l22-4v28M18 17l22-4M18 38c0 6-12 6-12 0s12-6 12 0M40 34c0 6-12 6-12 0s12-6 12 0'}
+];
+const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const wing=()=>{let s='';
+ [[13,178,17,'#fff',.72,-4,88],[10,132,15,'#fff',.86,2,80],[8,88,13,'#fff',1,8,70]].forEach(([n,len,w,f,o,a0,a1])=>{
+  for(let i=n-1;i>=0;i--){const t=i/(n-1),a=-(58-t*(a1+38))+a0,l=len*(1-.38*t);
+   s+=`<path transform="translate(${26+t*4} ${t*46}) rotate(${a.toFixed(1)})" d="M0 -5C${l*.4} ${-w} ${l*.85} ${-w*.8} ${l} 0C${l*.8} ${w*.75} ${l*.35} ${w*.7} 0 6Z" fill="${f}" fill-opacity="${o}" stroke="var(--c)" stroke-width="1.6"/>`}});
+ return s};
+const W=wing();
+const art=a=>`<defs><radialGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${a.c}"/></linearGradient></defs>
+<circle cx="220" cy="180" r="200" fill="url(#g)" opacity=".6"/>
+<g transform="translate(220 176)"><g>${W}</g><g transform="scale(-1 1)">${W}</g></g>
+<path d="M220 138c-28 0-40 18-44 52-6 60-22 130-46 210h180c-24-80-40-150-46-210-4-34-16-52-44-52" fill="url(#r)"/>
+<path d="M240 141c18 8 24 24 28 49 6 60 18 130 42 210h-50c-4-90-2-170-20-259" fill="#211c30" opacity=".1"/>
+<path d="M192 290c-4 40-14 80-24 110M222 300v100M250 290c4 40 10 80 18 110" stroke="#211c30" stroke-opacity=".16" stroke-width="3" fill="none"/>
+<path d="M193 112c-8-44 12-58 27-58s35 14 27 58c-2 20-6 34 2 44-14 8-44 8-58 0 8-10 4-24 2-44" fill="#7a5548"/>
+<path d="M211 122h18v20c-4 8-14 8-18 0z" fill="#e6bfa5"/><path d="M200 94c0-18 12-22 20-26 8 4 20 8 20 26 0 22-10 38-20 38s-20-16-20-38" fill="#f7dac6"/>
+<path d="M206 98q5 4 9 0M225 98q5 4 9 0M215 116q5 4 10 0" stroke="#7a5548" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse cx="220" cy="42" rx="38" ry="10" fill="none" stroke="#fff" stroke-width="9"/><ellipse cx="220" cy="42" rx="38" ry="10" fill="none" stroke="#d9a520" stroke-width="4"/>
+<circle cx="220" cy="226" r="45" fill="#fff" stroke="#d9a520" stroke-width="4"/>
+<g transform="translate(190 196) scale(1.25)" fill="none" stroke="#211c30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${a.ic}"/></g>`;
+let k=0;
+$('pick').innerHTML=A.map((a,i)=>`<button id="b-${a.id}" data-i="${i}">${esc(a.n)}<small>${esc(a.of.replace('の天使',''))}</small></button>`).join('');
+const show=i=>{k=(i+A.length)%A.length;const a=A[k];
+ document.documentElement.style.setProperty('--c',a.c);
+ $('art').innerHTML=art(a);
+ $('of').textContent=a.of;$('name').textContent=a.n;$('mean').textContent=`名前の意味:${a.mean} / 光の色:${a.col}`;
+ $('role').textContent=a.role;$('teach').textContent=a.teach;$('when').textContent=a.when;$('pray').textContent=a.pray;$('tip').textContent=a.tip;$('sign').textContent='届いたサインの例:'+a.sign;
+ $('skill').innerHTML=a.sk.map(([t,d])=>`<li><b>${esc(t)}</b>${esc(d)}</li>`).join('');
+ document.querySelectorAll('#pick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ $('copy').textContent='この内容をコピー'};
+const go=i=>{show(i);try{history.replaceState(null,'','#'+A[k].id)}catch(e){}};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;go(+b.dataset.i);
+ if(innerWidth<=640)$('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);
+$('copy').onclick=async()=>{const a=A[k];
+ const t=`あなたの守護天使の教育係:大天使${a.n}\n${a.of}\n\n【役割】\n${a.role}\n\n【得意技】\n${a.sk.map(s=>`・${s[0]}:${s[1]}`).join('\n')}\n\n【守護天使に教えること】\n${a.teach}\n\n【こんなときに頼る】\n${a.when}\n\n【頼むときの言葉】\n${a.pray}\n\n【頼み方のコツ】\n${a.tip}\n\n【届いたサインの例】\n${a.sign}`;
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}};
+const fromHash=()=>{const i=A.findIndex(a=>'#'+a.id===location.hash);show(i<0?0:i)};
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
