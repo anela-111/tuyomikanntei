@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>守護天使の教育係 早見</title>
-<meta name="claude:search" content="スピリチュアル講座で使う大天使の早見ページ。15の大天使から名前を選ぶと、何の天使か、役割、得意技、守護天使に教えること、頼み方と祈りの言葉が表示され、文章をコピーできる。選んだ天使の色に画面が変わり、翼のある天使の絵が出る。大天使図鑑、エンジェル一覧。">
+<meta name="claude:search" content="スピリチュアル講座で使う大天使の早見ページ。17の大天使から名前を選ぶと、何の天使か、役割、得意技、守護天使に教えること、頼み方と祈りの言葉が表示され、文章をコピーできる。選んだ天使の色に画面が変わり、翼のある天使の絵が出る。大天使図鑑、エンジェル一覧。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--c:#8fb4f0;--bg:light-dark(#fff,#15131c);--ink:light-dark(#211c30,#f3effa);--sub:light-dark(#544d66,#c3bbd3);--line:light-dark(#d9d4e3,#3b3649);
@@ -20,7 +20,7 @@ p,ul,ol{margin:0}
 header.band{padding-block:20px 22px}
 h1{font-size:clamp(23px,3.4vw,32px);line-height:1.3}
 header p{color:var(--sub);margin:2px 0 14px}
-#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #pick button{min-height:58px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);line-height:1.35;font-weight:700}
@@ -49,6 +49,7 @@ blockquote{font-size:clamp(19px,2.5vw,24px);line-height:1.9;font-weight:600;text
 .ask p+p{margin-top:12px}
 ol{padding-left:1.4em}ol li{padding:5px 0}
 .note{color:var(--sub);font-size:14px}
+@media(max-width:960px){#pick button{font-size:14px;padding-inline:2px}}
 @media(max-width:640px){#pick button{font-size:14px;padding-inline:2px}#pick{grid-template-columns:repeat(3,minmax(0,1fr))}#stage .in,.two{grid-template-columns:minmax(0,1fr)}#stage .in{gap:0}#stage svg{max-height:290px}#stage .t{padding-block:4px 28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -213,7 +214,23 @@ teach:'あなたの小さな祈りを聞き取り、答えを音や歌で返す�
 when:'願いが届いていないと感じるとき、歌や演奏の前、心が落ち着かないとき、感謝を伝えたいとき。',
 pray:'大天使サンダルフォン、私と守護天使のそばに来てください。私の祈りを天へ届けてください。答えに気づき、受け取れるよう助けてください。',
 tip:'好きな音楽を流す、歌う、鼻歌にのせるなど、音と一緒に頼みます。足の裏が床につく感覚も味わいます。',sign:'気になる歌詞が耳に残る、同じ曲を何度も聞く、鈴のような音を感じる。',
-ic:'M18 38V10l22-4v28M18 17l22-4M18 38c0 6-12 6-12 0s12-6 12 0M40 34c0 6-12 6-12 0s12-6 12 0'}
+ic:'M18 38V10l22-4v28M18 17l22-4M18 38c0 6-12 6-12 0s12-6 12 0M40 34c0 6-12 6-12 0s12-6 12 0'},
+{id:'phanuel',n:'ファヌエル',of:'悔い改めと希望の天使',c:'#f3c08a',col:'夜明けの金色(流派により異なる)',mean:'「神の御顔」',
+role:'やり直そうとする人に希望を与える天使。『エノク書』では、ミカエル、ラファエル、ガブリエルと並ぶ四天使の一人として登場し、人を責め立てる霊を退けます。',
+sk:[['やり直しの力','失敗を認め、新しく歩き出す気持ちを支える'],['責める声を退ける','「自分はだめだ」という心の声から守る'],['希望を灯す','先が見えないときに、続ける力を思い出させる']],
+teach:'あなたがつまずいたとき、責めずに立ち上がらせる方法。教育係につくと、過ちを隠さず、次の行動に変える力が育ちます。',
+when:'失敗から立ち直りたいとき、生活や習慣を改めたいとき、自分を責めてしまうとき、希望をなくしそうなとき。',
+pray:'大天使ファヌエル、私と守護天使のそばに来てください。自分を責める声を静め、もう一度始める希望をください。正直に、新しい一歩を踏み出せるよう導いてください。',
+tip:'朝、日の光を感じながら頼むのがおすすめです。改めたいことを一つ正直に話し、今日できる小さな行動も一つ伝えます。',sign:'朝日が心に残る、素直に謝れる、「もう一度やってみよう」と思える。',
+ic:'M4 36h40M12 36a12 12 0 0 1 24 0M24 8v9M7 19l6 5M41 19l-6 5M12 43h24'},
+{id:'anael',n:'アナエル',of:'愛と金星の天使',c:'#f0a08f',col:'ローズ色・緑(流派により異なる)',mean:'「神の恵み」「神の喜び」など諸説',
+role:'金星と金曜日を司るとされる、愛と調和の天使。ハニエルと同じ天使とする流派もあります。ここでは分けて、アナエルは愛と人とのつながり、ハニエルは月と直感を中心に紹介しています。',
+sk:[['愛を開く','愛すること、愛されることへの怖さをやわらげる'],['魅力を引き出す','自分らしい美しさと、人を惹きつける温かさを育てる'],['喜びと創造','芸術、音楽、暮らしを楽しむ心を呼び戻す']],
+teach:'あなたの心が愛に閉じかけたとき、喜びを通してそっと開く方法。教育係につくと、与える愛と受け取る愛のバランスを学びます。',
+when:'恋愛や結婚を願うとき、パートナーとの仲を深めたいとき、自分の魅力を感じたいとき、創作を楽しみたいとき。',
+pray:'大天使アナエル、私と守護天使のそばに来てください。私の心を愛と喜びで開いてください。お互いを大切にできる、温かなつながりへ導いてください。',
+tip:'金曜日に、好きな香りや花を用意して頼むのがおすすめです。相手を思い通りにする願いではなく、自分がどんな愛を育てたいかを伝えます。',sign:'バラの花や香りに出会う、宵の明星が目に入る、人から優しい言葉をもらう。',
+ic:'M24 5a12 12 0 1 1 0 24a12 12 0 1 1 0-24M24 29v15M16 37h16'}
 ];
 const esc=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const wing=()=>{let s='';
